@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supabase Mailer — Theme-Segmented Multi-Gmail Console</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #192234;
+      --border: #273248;
+      --text: #e6edf7;
+      --muted: #93a4bd;
+      --accent: #3ecf8e;
+      --accent-dark: #259e69;
+      --danger: #f87171;
+      --warn: #fbbf24;
+      --info: #60a5fa;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .wrap {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: rgba(62, 207, 142, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(62, 207, 142, 0.35);
+    }
+
+    .pill.paused {
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--warn);
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+
+    .pill.danger {
+      background: rgba(248, 113, 113, 0.14);
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+
+    .pill.info {
+      background: rgba(96, 165, 250, 0.14);
+      color: var(--info);
+      border-color: rgba(96, 165, 250, 0.35);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: 0.15s ease;
+    }
+
+    button:hover {
+      border-color: #3d4e6f;
+      background: #202c42;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #062116;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      background: #4be09d;
+    }
+
+    button.warn {
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--warn);
+      border-color: rgba(251, 191, 36, 0.4);
+    }
+
+    button.danger {
+      background: rgba(248, 113, 113, 0.14);
+      color: var(--danger);
+      border-color: rgba(248, 113, 113, 0.35);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .tabs,
+    .sub-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .tab,
+    .sub-pill {
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+    }
+
+    .sub-pill {
+      background: var(--panel);
+      border-color: var(--border);
+      font-size: 0.8rem;
+      padding: 6px 12px;
+    }
+
+    .tab.active,
+    .sub-pill.active {
+      background: var(--panel-2);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .grid {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      margin-bottom: 18px;
+    }
+
+    .theme-grid {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .card h2,
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-val {
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .stat-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .two-col {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.86rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 180px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+    }
+
+    .progress {
+      height: 7px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .progress>div {
+      height: 100%;
+      background: var(--accent);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      border-radius: 10px;
+      max-width: 440px;
+      z-index: 999;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      font-size: 0.85rem;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .small-btn {
+      padding: 4px 8px;
+      font-size: 0.76rem;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .auth-box {
+      max-width: 480px;
+      margin: 60px auto;
+    }
+
+    .batch-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .batch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+
+    .batch-row.sent {
+      border-color: rgba(62, 207, 142, 0.45);
+    }
+
+    .batch-row.failed {
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+
+    .batch-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      background: var(--panel-2);
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .batch-icon.sent {
+      background: rgba(62, 207, 142, 0.2);
+      color: var(--accent);
+    }
+
+    .batch-icon.failed {
+      background: rgba(248, 113, 113, 0.2);
+      color: var(--danger);
+    }
+
+    .batch-icon.sending {
+      background: rgba(96, 165, 250, 0.2);
+      color: var(--info);
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.45;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div id="authSection" class="card auth-box hidden">
+      <h2>Connect to Supabase Mailer</h2>
+      <p class="muted">Enter your Supabase Project URL and Admin Key (automatically loaded when served via
+        <code>npm start</code>).</p>
+      <div style="display:grid;gap:10px;margin-top:12px;">
+        <div>
+          <label>Supabase Project URL</label>
+          <input id="cfgUrl" value="https://nzbyqsuaindutjvrjfwx.supabase.co" placeholder="https://nzbyqsuaindutjvrjfwx.supabase.co" />
+        </div>
+        <div>
+          <label>MAILER_ADMIN_SECRET</label>
+          <input id="cfgSecret" type="password" placeholder="Paste MAILER_ADMIN_SECRET" />
+        </div>
+        <button class="primary" onclick="saveManualConfig()">Connect</button>
+      </div>
+    </div>
+
+    <div id="app" class="hidden">
+      <header>
+        <div class="brand">
+          <h1>
+            Supabase Multi-Gmail Mailer
+            <span id="statusPill" class="pill paused">Loading...</span>
+          </h1>
+          <p id="projSubtitle" class="mono"></p>
+        </div>
+        <div class="actions">
+          <button id="togglePauseBtn" class="warn" onclick="togglePause()">Pause / Resume</button>
+          <button id="sendBatchBtn" class="primary" onclick="triggerBatch(true)">Send Batch Now</button>
+          <button onclick="refreshAll()">Refresh</button>
+          <button onclick="signOut()" title="Clear saved admin key">Lock</button>
+        </div>
+      </header>
+
+      <div id="batchProgressCard" class="card hidden" style="margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div>
+            <strong id="batchProgressTitle">Sending batch...</strong>
+            <span id="batchProgressCount" class="mono muted" style="margin-left:8px;"></span>
+          </div>
+          <button id="batchCloseBtn" class="small-btn hidden"
+            onclick="document.getElementById('batchProgressCard').classList.add('hidden')">Dismiss</button>
+        </div>
+        <div class="progress" style="margin-top:8px;">
+          <div id="batchProgressBar" style="width:0%"></div>
+        </div>
+        <div id="batchProgressList" class="batch-list"></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('overview', this)">Overview & Themes</button>
+        <button class="tab" onclick="switchTab('accounts', this)">Gmail Accounts (<span
+            id="tabAccCount">0</span>)</button>
+        <button class="tab" onclick="switchTab('templates', this)">Templates (<span id="tabTplCount">0</span>)</button>
+        <button class="tab" onclick="switchTab('attachments', this)">Targeted Attachments (<span
+            id="tabAttCount">0</span>)</button>
+        <button class="tab" onclick="switchTab('leads', this)">Theme Lead Databases (<span
+            id="tabLeadCount">0</span>)</button>
+        <button class="tab" onclick="switchTab('logs', this)">Send Logs</button>
+      </div>
+
+      <!-- OVERVIEW -->
+      <section id="tab-overview">
+        <div class="grid">
+          <div class="card">
+            <div class="stat-label">Sent Today (Global)</div>
+            <div class="stat-val" id="kpiSentToday">0 / 1000</div>
+            <div class="progress">
+              <div id="kpiSentBar" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Total Leads Across 4 Themes</div>
+            <div class="stat-val" id="kpiPending">0</div>
+            <div class="stat-sub" id="kpiLeadBreakdown">0 sent · 0 failed · 0 total</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Active Gmail Accounts</div>
+            <div class="stat-val" id="kpiAccounts">0</div>
+            <div class="stat-sub" id="kpiAccountCap">0 daily capacity</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Templates & Targeted PDFs</div>
+            <div class="stat-val" id="kpiAssets">0 / 0</div>
+            <div class="stat-sub" id="kpiAttachmentSize">1 targeted attachment per buyer theme</div>
+          </div>
+        </div>
+
+        <h2 style="font-size:1rem;margin:0 0 10px;">4 Product Themes (Separate Databases, 5 Templates & 1 Targeted
+          Attachment Each)</h2>
+        <div id="themesOverviewGrid" class="theme-grid"></div>
+
+        <div class="card">
+          <h2>Campaign & Rate Settings (pg_cron runs every 1 minute)</h2>
+          <form onsubmit="saveSettings(event)" class="form-grid">
+            <div>
+              <label>Daily Global Limit</label>
+              <input id="setGlobalLimit" type="number" min="1" max="50000" />
+            </div>
+            <div>
+              <label>Batch Size (emails / minute)</label>
+              <input id="setBatchSize" type="number" min="1" max="25" />
+            </div>
+            <div>
+              <label>Min Delay Between Emails (ms)</label>
+              <input id="setMinDelay" type="number" min="0" max="30000" />
+            </div>
+            <div>
+              <label>Max Delay Between Emails (ms)</label>
+              <input id="setMaxDelay" type="number" min="0" max="30000" />
+            </div>
+            <div>
+              <label>Timezone (Daily Quota Reset)</label>
+              <input id="setTimezone" placeholder="UTC or Asia/Kolkata" />
+            </div>
+            <div>
+              <label>Template Selection Mode</label>
+              <select id="setTemplateMode">
+                <option value="random">Uniform Random</option>
+                <option value="weighted">Weighted Random</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+              <button type="submit" class="primary" style="width:100%;">Save Settings</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- ACCOUNTS -->
+      <section id="tab-accounts" class="hidden">
+        <div class="two-col" style="margin-bottom:16px;">
+          <div class="card">
+            <h3>Add / Update Single Gmail Account</h3>
+            <form onsubmit="saveSingleAccount(event)" style="display:grid;gap:10px;">
+              <div class="form-grid">
+                <div><label>Gmail Address</label><input id="accEmail" type="email" required
+                    placeholder="sender1@gmail.com" /></div>
+                <div><label>Sender Name</label><input id="accName" placeholder="Robros Next" /></div>
+              </div>
+              <div class="form-grid">
+                <div><label>16-char Gmail App Password</label><input id="accPass" type="password" required
+                    placeholder="xxxx xxxx xxxx xxxx" /></div>
+                <div><label>Daily Limit</label><input id="accLimit" type="number" value="100" min="1" max="2000" />
+                </div>
+              </div>
+              <button class="primary" type="submit">Save Gmail Account</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Bulk Import Gmail Accounts (CSV)</h3>
+            <p class="muted" style="margin-top:0;">One per line: <code>email,app_password,sender_name,daily_limit</code>
+            </p>
+            <textarea id="bulkAccountsText" style="min-height:110px;"
+              placeholder="acct1@gmail.com,abcd efgh ijkl mnop,Robros Next,100"></textarea>
+            <button class="primary" style="margin-top:8px;" onclick="bulkImportAccounts()">Import All Accounts</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Configured Gmail Accounts</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Email / Sender</th>
+                  <th>Daily Quota</th>
+                  <th>Total Sent</th>
+                  <th>Status</th>
+                  <th>Last Error</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="accountsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TEMPLATES -->
+      <section id="tab-templates" class="hidden">
+        <div class="two-col" style="margin-bottom:16px;">
+          <div class="card">
+            <h3 id="tplFormTitle">Create / Update Email Template</h3>
+            <p class="muted" style="margin-top:0;">Use <code>{{contact_name}}</code> (defaults to <code>Team</code>),
+              <code>{{first_name}}</code>, <code>{{company}}</code>, or any column from <code>leads.xlsx</code>.</p>
+            <form onsubmit="saveTemplate(event)" style="display:grid;gap:10px;">
+              <div class="form-grid">
+                <div>
+                  <label>Theme</label>
+                  <select id="tplTheme">
+                    <option value="lidar">LiDAR</option>
+                    <option value="electronic_components">Electronic Components</option>
+                    <option value="cobots_robots">Cobots & Robots</option>
+                    <option value="aerial_intelligence">Aerial Intelligence</option>
+                  </select>
+                </div>
+                <div><label>Template Name (unique)</label><input id="tplName" required
+                    placeholder="ecomponents_tpl_1" /></div>
+                <div><label>Weight</label><input id="tplWeight" type="number" min="1" value="1" /></div>
+              </div>
+              <div><label>Subject</label><input id="tplSubject" required
+                  placeholder="Backup electronic component sourcing for {{company}}" /></div>
+              <div><label>Body (Plain text or HTML)</label><textarea id="tplHtml" required></textarea></div>
+              <button class="primary" type="submit">Save Template</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Templates by Theme</h3>
+            <div class="sub-pills" id="tplFilterPills"></div>
+            <div id="templatesList" style="display:grid;gap:10px;max-height:620px;overflow-y:auto;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ATTACHMENTS -->
+      <section id="tab-attachments" class="hidden">
+        <div class="two-col">
+          <div class="card">
+            <h3>Upload Targeted Theme Attachment</h3>
+            <p class="muted">Each buyer receives <strong>only</strong> the attachment assigned to their theme (not all 4
+              files).</p>
+            <div style="display:grid;gap:10px;">
+              <div>
+                <label>Assign to Theme</label>
+                <select id="attTheme">
+                  <option value="lidar">LiDAR</option>
+                  <option value="electronic_components">Electronic Components</option>
+                  <option value="cobots_robots">Cobots & Robots</option>
+                  <option value="aerial_intelligence">Aerial Intelligence</option>
+                </select>
+              </div>
+              <div>
+                <label>Attachment File (PDF, etc.)</label>
+                <input id="attFilesInput" type="file" multiple />
+              </div>
+              <button class="primary" onclick="uploadAttachments()">Upload & Assign to Theme</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Registered Theme Attachments</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Filename</th>
+                  <th>Target Theme</th>
+                  <th>Size</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="attachmentsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEADS -->
+      <section id="tab-leads" class="hidden">
+        <div class="sub-pills" id="leadsThemePills"></div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <h3>Import <code>leads.xlsx</code> / <code>.csv</code> into <span id="importThemeBadge"
+              class="pill info">Electronic Components</span></h3>
+          <div class="form-grid">
+            <div>
+              <label>Target Theme Database</label>
+              <select id="leadsThemeSelect" onchange="selectLeadsTheme(this.value)">
+                <option value="lidar">LiDAR</option>
+                <option value="electronic_components">Electronic Components</option>
+                <option value="cobots_robots">Cobots & Robots</option>
+                <option value="aerial_intelligence">Aerial Intelligence</option>
+              </select>
+            </div>
+            <div><label>Excel / CSV File</label><input id="leadsFileInput" type="file" accept=".xlsx,.xls,.csv" /></div>
+            <div><label>Email Column (optional)</label><input id="leadsEmailCol" placeholder="auto-detect" /></div>
+            <div><label>Name Column (optional)</label><input id="leadsNameCol" placeholder="auto-detect" /></div>
+            <div><label>Company Column (optional)</label><input id="leadsCompanyCol" placeholder="auto-detect" /></div>
+            <div><label>Batch Tag</label><input id="leadsBatchTag" placeholder="batch-1" /></div>
+            <div style="display:flex;align-items:center;gap:8px;padding-top:18px;">
+              <input id="leadsResetExisting" type="checkbox" style="width:auto;" />
+              <label for="leadsResetExisting" style="margin:0;">Re-queue if already in this theme</label>
+            </div>
+            <div style="display:flex;align-items:flex-end;">
+              <button class="primary" style="width:100%;" onclick="uploadLeadsFile()">Import into Theme DB</button>
+            </div>
+          </div>
+          <div id="importSummary" class="muted" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="card">
+          <div
+            style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+            <h3 style="margin:0;">Lead Database: <span id="leadsDbHeading">All Themes</span></h3>
+            <div class="row-actions">
+              <select id="leadStatusFilter" onchange="loadLeads()" style="width:auto;">
+                <option value="all">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="processing">Processing</option>
+                <option value="sent">Sent</option>
+                <option value="failed">Failed</option>
+              </select>
+              <button onclick="retryFailedLeads()">Retry Failed</button>
+              <button onclick="requeueAllLeads()">Re-queue Theme Leads</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Email</th>
+                  <th>Theme DB</th>
+                  <th>Name / Company</th>
+                  <th>Status</th>
+                  <th>Attempts</th>
+                  <th>Last Error</th>
+                  <th>Sent At</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="leadsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- LOGS -->
+      <section id="tab-logs" class="hidden">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="margin:0;">Recent Email Logs</h3>
+            <select id="logsThemeFilter" onchange="loadLogs()" style="width:auto;">
+              <option value="all">All Themes</option>
+              <option value="lidar">LiDAR</option>
+              <option value="electronic_components">Electronic Components</option>
+              <option value="cobots_robots">Cobots & Robots</option>
+              <option value="aerial_intelligence">Aerial Intelligence</option>
+            </select>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Theme</th>
+                  <th>To</th>
+                  <th>From Account</th>
+                  <th>Template</th>
+                  <th>Attachments</th>
+                  <th>Status</th>
+                  <th>Error</th>
+                </tr>
+              </thead>
+              <tbody id="logsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const THEME_LABELS = {
+      lidar: "LiDAR",
+      electronic_components: "Electronic Components",
+      cobots_robots: "Cobots & Robots",
+      aerial_intelligence: "Aerial Intelligence",
+    };
+
+    let CFG = { supabaseUrl: "", adminSecret: "" };
+    let STATS = null;
+    let ALL_TEMPLATES = [];
+    let ACTIVE_TPL_FILTER = "all";
+    let ACTIVE_LEADS_THEME = "electronic_components";
+    let VIEW_LEADS_THEME = "all";
+
+    function showToast(msg, isErr = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.borderColor = isErr ? "var(--danger)" : "var(--accent)";
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 4500);
+    }
+
+    async function api(fnName, subPath = "", options = {}) {
+      const headers = new Headers(options.headers || {});
+      headers.set("x-admin-key", CFG.adminSecret);
+      const url = `${CFG.supabaseUrl}/functions/v1/${fnName}${subPath}`;
+      const res = await fetch(url, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || data.details || `HTTP ${res.status}`);
+      return data;
+    }
+
+    async function init() {
+      if (location.hostname === "127.0.0.1" || location.hostname === "localhost") {
+        try {
+          const res = await fetch("/config.json");
+          if (res.ok) CFG = await res.json();
+        } catch { }
+      }
+
+      if (!CFG.supabaseUrl) {
+        CFG.supabaseUrl = localStorage.getItem("sm_url") || "";
+        CFG.adminSecret = localStorage.getItem("sm_secret") || "";
+      }
+
+      if (!CFG.supabaseUrl || !CFG.adminSecret) {
+        document.getElementById("authSection").classList.remove("hidden");
+        return;
+      }
+
+      document.getElementById("authSection").classList.add("hidden");
+      document.getElementById("app").classList.remove("hidden");
+      document.getElementById("projSubtitle").textContent = CFG.supabaseUrl;
+      renderThemePills();
+      await refreshAll();
+    }
+
+    async function saveManualConfig() {
+      CFG.supabaseUrl = document.getElementById("cfgUrl").value.trim().replace(/\/+$/, "");
+      CFG.adminSecret = document.getElementById("cfgSecret").value.trim();
+      localStorage.setItem("sm_url", CFG.supabaseUrl);
+      localStorage.setItem("sm_secret", CFG.adminSecret);
+      await init();
+    }
+
+    function signOut() {
+      localStorage.removeItem("sm_secret");
+      CFG.adminSecret = "";
+      document.getElementById("app").classList.add("hidden");
+      document.getElementById("authSection").classList.remove("hidden");
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll("section[id^='tab-']").forEach(s => s.classList.add("hidden"));
+      document.getElementById(`tab-${name}`).classList.remove("hidden");
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      if (name === "leads") loadLeads();
+      if (name === "logs") loadLogs();
+    }
+
+    function renderThemePills() {
+      const tplBox = document.getElementById("tplFilterPills");
+      tplBox.innerHTML = ["all", ...Object.keys(THEME_LABELS)].map(slug => {
+        const label = slug === "all" ? "All Themes" : THEME_LABELS[slug];
+        return `<button class="sub-pill ${ACTIVE_TPL_FILTER === slug ? "active" : ""}" onclick="setTplFilter('${slug}')">${label}</button>`;
+      }).join("");
+
+      const leadBox = document.getElementById("leadsThemePills");
+      leadBox.innerHTML = ["all", ...Object.keys(THEME_LABELS)].map(slug => {
+        const label = slug === "all" ? "All Theme DBs" : `${THEME_LABELS[slug]} DB`;
+        return `<button class="sub-pill ${VIEW_LEADS_THEME === slug ? "active" : ""}" onclick="selectLeadsViewTheme('${slug}')">${label}</button>`;
+      }).join("");
+    }
+
+    function setTplFilter(slug) {
+      ACTIVE_TPL_FILTER = slug;
+      if (slug !== "all") document.getElementById("tplTheme").value = slug;
+      renderThemePills();
+      renderTemplates(ALL_TEMPLATES);
+    }
+
+    function selectLeadsTheme(slug) {
+      ACTIVE_LEADS_THEME = slug;
+      document.getElementById("leadsThemeSelect").value = slug;
+      document.getElementById("importThemeBadge").textContent = THEME_LABELS[slug] || slug;
+    }
+
+    function selectLeadsViewTheme(slug) {
+      VIEW_LEADS_THEME = slug;
+      if (slug !== "all") selectLeadsTheme(slug);
+      document.getElementById("leadsDbHeading").textContent =
+        slug === "all" ? "All Themes" : `${THEME_LABELS[slug]} Database`;
+      renderThemePills();
+      loadLeads();
+    }
+
+    async function refreshAll() {
+      try {
+        const [statsRes, tplRes, attRes] = await Promise.all([
+          api("mailer-admin", "/stats"),
+          api("mailer-admin", "/templates"),
+          api("mailer-admin", "/attachments"),
+        ]);
+        STATS = statsRes.stats;
+        ALL_TEMPLATES = tplRes.templates || [];
+        renderOverview(statsRes.stats);
+        renderThemesOverview(statsRes.stats.themes || []);
+        renderAccounts(statsRes.stats.accounts || []);
+        renderTemplates(ALL_TEMPLATES);
+        renderAttachments(attRes.attachments || []);
+        renderLogs(statsRes.recent_logs || []);
+      } catch (e) {
+        showToast(e.message, true);
+      }
+    }
+
+    function renderOverview(s) {
+      const set = s.settings;
+      const pill = document.getElementById("statusPill");
+      pill.textContent = set.is_paused ? "PAUSED" : "RUNNING (CRON 1m)";
+      pill.className = set.is_paused ? "pill paused" : "pill";
+      document.getElementById("togglePauseBtn").textContent = set.is_paused ? "Resume Auto-Sending" : "Pause Sending";
+
+      const pct = Math.min(100, Math.round((s.sent_today_global / set.daily_global_limit) * 100));
+      document.getElementById("kpiSentToday").textContent = `${s.sent_today_global} / ${set.daily_global_limit}`;
+      document.getElementById("kpiSentBar").style.width = `${pct}%`;
+
+      document.getElementById("kpiPending").textContent = `${s.leads.pending} pending`;
+      document.getElementById("kpiLeadBreakdown").textContent =
+        `${s.leads.sent} sent · ${s.leads.failed} failed · ${s.leads.total} total`;
+
+      const activeAcc = s.accounts.filter(a => a.is_active && a.has_credentials);
+      const cap = activeAcc.reduce((sum, a) => sum + a.daily_limit, 0);
+      document.getElementById("kpiAccounts").textContent = `${activeAcc.length} / ${s.accounts.length}`;
+      document.getElementById("kpiAccountCap").textContent = `${cap} combined daily limit`;
+
+      document.getElementById("kpiAssets").textContent = `${s.templates.active} tpl · ${s.attachments.active} files`;
+
+      document.getElementById("tabAccCount").textContent = s.accounts.length;
+      document.getElementById("tabTplCount").textContent = s.templates.total;
+      document.getElementById("tabAttCount").textContent = s.attachments.active;
+      document.getElementById("tabLeadCount").textContent = s.leads.total;
+
+      document.getElementById("setGlobalLimit").value = set.daily_global_limit;
+      document.getElementById("setBatchSize").value = set.batch_size;
+      document.getElementById("setMinDelay").value = set.min_delay_ms;
+      document.getElementById("setMaxDelay").value = set.max_delay_ms;
+      document.getElementById("setTimezone").value = set.timezone;
+      document.getElementById("setTemplateMode").value = set.template_selection_mode;
+    }
+
+    function renderThemesOverview(themes) {
+      const grid = document.getElementById("themesOverviewGrid");
+      grid.innerHTML = themes.map(t => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <strong style="font-size:0.98rem;">${escapeHtml(t.label)}</strong>
+            <span class="pill ${t.is_active ? "" : "paused"}">${t.is_active ? "Active" : "Paused"}</span>
+          </div>
+          <div class="muted" style="margin-bottom:8px;">${escapeHtml(t.description || "")}</div>
+          <div class="mono" style="margin-bottom:6px;">
+            Leads: ${t.leads.pending} pending · ${t.leads.sent} sent · ${t.leads.failed} failed (${t.leads.total} total)
+          </div>
+          <div class="muted" style="margin-bottom:10px;">
+            Templates: <strong>${t.templates_active}</strong> active · Attachment: <strong>${escapeHtml((t.attachment_names || []).join(", ") || "None")}</strong>
+          </div>
+          <div class="row-actions">
+            <button class="small-btn primary" onclick="triggerBatch(true, '${t.slug}')">Send Batch</button>
+            <button class="small-btn" onclick="toggleTheme('${t.slug}', ${!t.is_active})">${t.is_active ? "Pause Theme" : "Activate Theme"}</button>
+            <button class="small-btn" onclick="openThemeLeads('${t.slug}')">Open DB</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openThemeLeads(slug) {
+      selectLeadsViewTheme(slug);
+      const btn = document.querySelectorAll(".tab")[4];
+      switchTab("leads", btn);
+    }
+
+    async function toggleTheme(slug, isActive) {
+      try {
+        await api("mailer-admin", "/themes", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ slug, is_active: isActive }),
+        });
+        showToast(`Theme "${THEME_LABELS[slug]}" ${isActive ? "activated" : "paused"}.`);
+        await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function togglePause() {
+      if (!STATS) return;
+      try {
+        await api("mailer-admin", "/settings", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ is_paused: !STATS.settings.is_paused }),
+        });
+        showToast(STATS.settings.is_paused ? "Campaign resumed!" : "Campaign paused.");
+        await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function saveSettings(e) {
+      e.preventDefault();
+      try {
+        await api("mailer-admin", "/settings", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            daily_global_limit: Number(document.getElementById("setGlobalLimit").value),
+            batch_size: Number(document.getElementById("setBatchSize").value),
+            min_delay_ms: Number(document.getElementById("setMinDelay").value),
+            max_delay_ms: Number(document.getElementById("setMaxDelay").value),
+            timezone: document.getElementById("setTimezone").value.trim() || "UTC",
+            template_selection_mode: document.getElementById("setTemplateMode").value,
+          }),
+        });
+        showToast("Settings saved.");
+        await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    let BATCH_RUNNING = false;
+    let BATCH_ITEMS = [];
+
+    function renderBatchProgress(title, done = false) {
+      const card = document.getElementById("batchProgressCard");
+      card.classList.remove("hidden");
+      document.getElementById("batchProgressTitle").textContent = title;
+      const total = BATCH_ITEMS.length;
+      const finished = BATCH_ITEMS.filter(x => x.state === "sent" || x.state === "failed").length;
+      const sentCount = BATCH_ITEMS.filter(x => x.state === "sent").length;
+      document.getElementById("batchProgressCount").textContent =
+        total > 0 ? `${finished} / ${total} processed (${sentCount} sent)` : "";
+      document.getElementById("batchProgressBar").style.width =
+        total > 0 ? `${Math.round((finished / total) * 100)}%` : "0%";
+      document.getElementById("batchCloseBtn").classList.toggle("hidden", !done);
+
+      const listEl = document.getElementById("batchProgressList");
+      listEl.innerHTML = BATCH_ITEMS.map(item => {
+        const icon = item.state === "sent" ? "&#10003;" : item.state === "failed" ? "&#10005;" : item.state === "sending" ? "&#8635;" : "&#8226;";
+        const meta = item.from
+          ? `from <span class="mono">${escapeHtml(item.from)}</span> · tpl <span class="mono">${escapeHtml(item.template || "")}</span> · ${item.attachments_count ?? 0} file(s)`
+          : "waiting in batch";
+        const rightText =
+          item.state === "sent"
+            ? `<span class="pill">&#10003; Sent${item.elapsed_ms ? ` (${(item.elapsed_ms / 1000).toFixed(1)}s)` : ""}</span>`
+            : item.state === "failed"
+              ? `<span class="pill danger">&#10005; Failed</span>`
+              : item.state === "sending"
+                ? `<span class="pill info">Sending...</span>`
+                : `<span class="pill paused">Queued</span>`;
+        return `
+          <div class="batch-row ${item.state}">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              <span class="batch-icon ${item.state}">${icon}</span>
+              <div>
+                <div><strong>${escapeHtml(item.email)}</strong> <span class="pill info" style="margin-left:4px;">${escapeHtml(THEME_LABELS[item.theme] || item.theme)}</span></div>
+                <div class="muted">${meta}${item.error ? ` — <span style="color:var(--danger)">${escapeHtml(item.error)}</span>` : ""}</div>
+              </div>
+            </div>
+            <div>${rightText}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function triggerBatch(force = true, theme = null) {
+      if (BATCH_RUNNING) return showToast("A batch is already sending.", true);
+      BATCH_RUNNING = true;
+      const sendBtn = document.getElementById("sendBatchBtn");
+      if (sendBtn) sendBtn.disabled = true;
+      BATCH_ITEMS = [];
+      renderBatchProgress(theme ? `Starting ${THEME_LABELS[theme]} batch...` : "Claiming pending leads...", false);
+
+      try {
+        const res = await fetch(`${CFG.supabaseUrl}/functions/v1/process-queue`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-admin-key": CFG.adminSecret,
+          },
+          body: JSON.stringify({ force, stream: true, ...(theme ? { theme } : {}) }),
+        });
+
+        const ct = res.headers.get("content-type") || "";
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error || errData.details || `HTTP ${res.status}`);
+        }
+
+        if (!ct.includes("ndjson") || !res.body) {
+          const data = await res.json().catch(() => ({}));
+          const note = data.message || data.stopped_reason || "Done";
+          renderBatchProgress(note, true);
+          showToast(note);
+          await refreshAll();
+          return;
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let finalMessage = "";
+
+        const handleEvent = (ev) => {
+          if (ev.type === "claimed") {
+            BATCH_ITEMS = (ev.leads || []).map(l => ({ ...l, state: "queued" }));
+            renderBatchProgress(`Sending ${BATCH_ITEMS.length} email(s)...`, false);
+          } else if (ev.type === "sending") {
+            const row = BATCH_ITEMS.find(x => x.id === ev.lead_id);
+            if (row) {
+              row.state = "sending";
+              row.from = ev.from;
+              row.template = ev.template;
+              row.attachments_count = ev.attachments_count;
+            }
+            renderBatchProgress(`Sending ${ev.index} of ${ev.total}...`, false);
+          } else if (ev.type === "sent") {
+            const row = BATCH_ITEMS.find(x => x.id === ev.lead_id);
+            if (row) {
+              row.state = "sent";
+              row.from = ev.from;
+              row.template = ev.template;
+              row.attachments_count = ev.attachments_count;
+              row.elapsed_ms = ev.elapsed_ms;
+            }
+            renderBatchProgress("Sending batch...", false);
+          } else if (ev.type === "failed") {
+            const row = BATCH_ITEMS.find(x => x.id === ev.lead_id);
+            if (row) {
+              row.state = "failed";
+              row.error = ev.error;
+              row.elapsed_ms = ev.elapsed_ms;
+            }
+            renderBatchProgress("Sending batch...", false);
+          } else if (ev.type === "done") {
+            const sentN = BATCH_ITEMS.filter(x => x.state === "sent").length;
+            finalMessage = ev.stopped_reason
+              ? `Batch stopped (${ev.stopped_reason}) — ${sentN} sent`
+              : `Batch complete — ${sentN} / ${BATCH_ITEMS.length} sent`;
+            renderBatchProgress(finalMessage, true);
+          } else if (ev.type === "error") {
+            finalMessage = ev.error || "Batch error";
+            renderBatchProgress(finalMessage, true);
+          }
+        };
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          let nl;
+          while ((nl = buffer.indexOf("\n")) !== -1) {
+            const line = buffer.slice(0, nl).trim();
+            buffer = buffer.slice(nl + 1);
+            if (line) handleEvent(JSON.parse(line));
+          }
+        }
+        if (buffer.trim()) handleEvent(JSON.parse(buffer.trim()));
+
+        if (finalMessage) showToast(finalMessage);
+        await refreshAll();
+      } catch (e) {
+        renderBatchProgress(`Error: ${e.message}`, true);
+        showToast(e.message, true);
+      } finally {
+        BATCH_RUNNING = false;
+        if (sendBtn) sendBtn.disabled = false;
+      }
+    }
+
+    function renderAccounts(accounts) {
+      const tb = document.getElementById("accountsTbody");
+      tb.innerHTML = accounts.map(a => {
+        const pct = Math.min(100, Math.round((a.sent_today / a.daily_limit) * 100));
+        return `<tr>
+          <td><strong>${escapeHtml(a.email)}</strong><br><span class="muted">${escapeHtml(a.sender_name || "")}</span></td>
+          <td style="min-width:130px;">${a.sent_today} / ${a.daily_limit}<div class="progress"><div style="width:${pct}%"></div></div></td>
+          <td>${a.total_sent}</td>
+          <td>${a.is_active ? '<span class="pill">Active</span>' : '<span class="pill danger">Disabled</span>'}</td>
+          <td class="muted" style="max-width:220px;">${escapeHtml(a.last_error || "-")}</td>
+          <td class="row-actions">
+            <button class="small-btn" onclick="testAccount('${a.id}', '${escapeHtml(a.email)}')">Verify / Test</button>
+            <button class="small-btn" onclick="toggleAccount('${a.id}', ${!a.is_active})">${a.is_active ? "Disable" : "Enable"}</button>
+            <button class="small-btn danger" onclick="deleteAccount('${a.id}')">Delete</button>
+          </td>
+        </tr>`;
+      }).join("") || `<tr><td colspan="6" class="muted">No Gmail accounts added yet.</td></tr>`;
+    }
+
+    async function saveSingleAccount(e) {
+      e.preventDefault();
+      try {
+        await api("mailer-admin", "/accounts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: document.getElementById("accEmail").value.trim(),
+            sender_name: document.getElementById("accName").value.trim() || null,
+            app_password: document.getElementById("accPass").value.trim(),
+            daily_limit: Number(document.getElementById("accLimit").value || 100),
+          }),
+        });
+        e.target.reset();
+        showToast("Gmail account saved.");
+        await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function bulkImportAccounts() {
+      const raw = document.getElementById("bulkAccountsText").value.trim();
+      if (!raw) return;
+      const accounts = raw.split(/\r?\n/).filter(l => l.trim()).map(line => {
+        const [email, app_password, sender_name, daily_limit] = line.split(",").map(s => (s || "").trim());
+        return { email, app_password, sender_name: sender_name || null, daily_limit: Number(daily_limit || 100) };
+      });
+      try {
+        const res = await api("mailer-admin", "/accounts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ accounts }),
+        });
+        document.getElementById("bulkAccountsText").value = "";
+        showToast(`Imported ${res.upserted} account(s).`);
+        await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function testAccount(id, email) {
+      const to = prompt(`Verify SMTP login for ${email}.\nOptional: enter a recipient email to send a live test email (leave blank to only verify login):`);
+      if (to === null) return;
+      try {
+        const res = await api("test-account", "", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ account_id: id, ...(to.trim() ? { to_email: to.trim(), include_attachments: false } : {}) }),
+        });
+        showToast(res.verification?.details || "Account verified!");
+        await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function toggleAccount(id, isActive) {
+      try {
+        await api("mailer-admin", "/accounts", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, is_active: isActive, consecutive_errors: 0, last_error: null }),
+        });
+        await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function deleteAccount(id) {
+      if (!confirm("Delete this Gmail account?")) return;
+      try {
+        await api("mailer-admin", `/accounts?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+        await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    function renderTemplates(list) {
+      const filtered = ACTIVE_TPL_FILTER === "all" ? list : list.filter(t => t.theme === ACTIVE_TPL_FILTER);
+      const box = document.getElementById("templatesList");
+      box.innerHTML = filtered.map(t => `
+        <div style="border:1px solid var(--border);border-radius:8px;padding:12px;background:var(--bg);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <strong>${escapeHtml(t.name)}</strong>
+              <span class="pill info" style="margin-left:6px;">${escapeHtml(THEME_LABELS[t.theme] || t.theme)}</span>
+            </div>
+            <span class="${t.is_active ? 'pill' : 'pill paused'}">${t.is_active ? 'Active' : 'Inactive'} · used ${t.times_used}x</span>
+          </div>
+          <div class="muted" style="margin:6px 0;">Subject: ${escapeHtml(t.subject)}</div>
+          <div class="row-actions">
+            <button class="small-btn" onclick='loadTemplateIntoForm(${JSON.stringify(t)})'>Edit</button>
+            <button class="small-btn" onclick="toggleTemplate('${t.id}', ${!t.is_active})">${t.is_active ? 'Disable' : 'Enable'}</button>
+            <button class="small-btn danger" onclick="deleteTemplate('${t.id}')">Delete</button>
+          </div>
+        </div>
+      `).join("") || `<p class="muted">No templates found in this theme.</p>`;
+    }
+
+    function loadTemplateIntoForm(t) {
+      document.getElementById("tplTheme").value = t.theme || "electronic_components";
+      document.getElementById("tplName").value = t.name;
+      document.getElementById("tplWeight").value = t.weight;
+      document.getElementById("tplSubject").value = t.subject;
+      document.getElementById("tplHtml").value = t.html_body;
+    }
+
+    async function saveTemplate(e) {
+      e.preventDefault();
+      try {
+        await api("mailer-admin", "/templates", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            theme: document.getElementById("tplTheme").value,
+            name: document.getElementById("tplName").value.trim(),
+            weight: Number(document.getElementById("tplWeight").value || 1),
+            subject: document.getElementById("tplSubject").value,
+            html_body: document.getElementById("tplHtml").value,
+          }),
+        });
+        showToast("Template saved.");
+        await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function toggleTemplate(id, isActive) {
+      try {
+        await api("mailer-admin", "/templates", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, is_active: isActive }),
+        });
+        await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function deleteTemplate(id) {
+      if (!confirm("Delete this template?")) return;
+      try {
+        await api("mailer-admin", `/templates?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+        await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    function renderAttachments(list) {
+      const tb = document.getElementById("attachmentsTbody");
+      tb.innerHTML = list.map(a => `<tr>
+        <td><strong>${escapeHtml(a.filename)}</strong></td>
+        <td>
+          <select onchange="reassignAttachmentTheme('${a.id}', this.value)" style="width:auto;">
+            <option value="" ${!a.theme ? "selected" : ""}>Unassigned</option>
+            ${Object.entries(THEME_LABELS).map(([k, v]) => `<option value="${k}" ${a.theme === k ? "selected" : ""}>${v}</option>`).join("")}
+          </select>
+        </td>
+        <td>${(a.size_bytes / (1024 * 1024)).toFixed(2)} MB</td>
+        <td>${a.is_active ? '<span class="pill">Active</span>' : '<span class="pill paused">Inactive</span>'}</td>
+        <td class="row-actions">
+          <button class="small-btn" onclick="toggleAttachment('${a.id}', ${!a.is_active})">${a.is_active ? 'Disable' : 'Enable'}</button>
+          <button class="small-btn danger" onclick="deleteAttachment('${a.id}')">Delete</button>
+        </td>
+      </tr>`).join("") || `<tr><td colspan="5" class="muted">No attachments uploaded yet.</td></tr>`;
+    }
+
+    async function reassignAttachmentTheme(id, theme) {
+      try {
+        await api("mailer-admin", "/attachments", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, theme: theme || null }),
+        });
+        showToast("Attachment theme updated.");
+        await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function uploadAttachments() {
+      const files = document.getElementById("attFilesInput").files;
+      const theme = document.getElementById("attTheme").value;
+      if (!files.length) return showToast("Select a file first.", true);
+      try {
+        for (let i = 0; i < files.length; i++) {
+          const form = new FormData();
+          form.append("file", files[i]);
+          form.append("theme", theme);
+          form.append("sort_order", String(i + 1));
+          await api("mailer-admin", "/attachments", { method: "POST", body: form });
+        }
+        document.getElementById("attFilesInput").value = "";
+        showToast(`Uploaded ${files.length} attachment(s) to ${THEME_LABELS[theme]}.`);
+        await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function toggleAttachment(id, isActive) {
+      try {
+        await api("mailer-admin", "/attachments", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, is_active: isActive }),
+        });
+        await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function deleteAttachment(id) {
+      if (!confirm("Delete this attachment from Supabase Storage?")) return;
+      try {
+        await api("mailer-admin", `/attachments?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+        await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function uploadLeadsFile() {
+      const file = document.getElementById("leadsFileInput").files[0];
+      if (!file) return showToast("Choose leads.xlsx or .csv first.", true);
+      const theme = document.getElementById("leadsThemeSelect").value;
+      const form = new FormData();
+      form.append("file", file);
+      form.append("theme", theme);
+      const ec = document.getElementById("leadsEmailCol").value.trim();
+      const nc = document.getElementById("leadsNameCol").value.trim();
+      const cc = document.getElementById("leadsCompanyCol").value.trim();
+      const bt = document.getElementById("leadsBatchTag").value.trim();
+      if (ec) form.append("email_column", ec);
+      if (nc) form.append("name_column", nc);
+      if (cc) form.append("company_column", cc);
+      if (bt) form.append("batch_tag", bt);
+      if (document.getElementById("leadsResetExisting").checked) form.append("reset_existing", "true");
+
+      try {
+        const res = await api("import-leads", "", { method: "POST", body: form });
+        document.getElementById("importSummary").textContent =
+          `[${THEME_LABELS[res.theme] || res.theme}] Imported ${res.inserted_or_updated} leads (valid: ${res.valid_emails}, duplicates skipped: ${res.duplicates_skipped}, invalid: ${res.invalid_rows}). Email column: "${res.columns_detected.email}".`;
+        showToast(`Imported ${res.inserted_or_updated} leads into ${THEME_LABELS[theme]}!`);
+        await refreshAll();
+        await loadLeads();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function loadLeads() {
+      const status = document.getElementById("leadStatusFilter").value;
+      try {
+        const res = await api(
+          "mailer-admin",
+          `/leads?theme=${encodeURIComponent(VIEW_LEADS_THEME)}&status=${encodeURIComponent(status)}&limit=100`,
+        );
+        const tb = document.getElementById("leadsTbody");
+        tb.innerHTML = (res.leads || []).map(l => `<tr>
+          <td><strong>${escapeHtml(l.email)}</strong></td>
+          <td><span class="pill info">${escapeHtml(THEME_LABELS[l.theme] || l.theme)}</span></td>
+          <td>${escapeHtml(l.name || "-")} <span class="muted">${escapeHtml(l.company || "")}</span></td>
+          <td><span class="pill ${l.status === 'failed' ? 'danger' : l.status === 'sent' ? '' : 'paused'}">${l.status}</span></td>
+          <td>${l.attempts}/${l.max_attempts}</td>
+          <td class="muted" style="max-width:200px;">${escapeHtml(l.last_error || "-")}</td>
+          <td class="muted">${l.sent_at ? new Date(l.sent_at).toLocaleString() : "-"}</td>
+          <td class="row-actions">
+            ${l.status !== 'pending' ? `<button class="small-btn" onclick="requeueLead('${l.id}')">Re-queue</button>` : ''}
+            <button class="small-btn danger" onclick="deleteLead('${l.id}')">Delete</button>
+          </td>
+        </tr>`).join("") || `<tr><td colspan="8" class="muted">No leads found in this database.</td></tr>`;
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function retryFailedLeads() {
+      try {
+        const res = await api("mailer-admin", "/leads", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "retry_failed", theme: VIEW_LEADS_THEME }),
+        });
+        showToast(`Re-queued ${res.retried} failed lead(s).`);
+        await refreshAll();
+        await loadLeads();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function requeueAllLeads() {
+      const scope = VIEW_LEADS_THEME === "all" ? "ALL themes" : THEME_LABELS[VIEW_LEADS_THEME];
+      if (!confirm(`Reset sent/failed leads in ${scope} back to pending?`)) return;
+      try {
+        const res = await api("mailer-admin", "/leads", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "requeue_all", theme: VIEW_LEADS_THEME }),
+        });
+        showToast(`Re-queued ${res.requeued} lead(s) to pending.`);
+        await refreshAll();
+        await loadLeads();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function requeueLead(id) {
+      try {
+        await api("mailer-admin", "/leads", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "requeue_ids", ids: [id] }),
+        });
+        showToast("Lead re-queued to pending.");
+        await refreshAll();
+        await loadLeads();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function deleteLead(id) {
+      if (!confirm("Delete this lead?")) return;
+      try {
+        await api("mailer-admin", `/leads?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+        await refreshAll();
+        await loadLeads();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function loadLogs() {
+      try {
+        const theme = document.getElementById("logsThemeFilter").value;
+        const res = await api("mailer-admin", `/logs?theme=${encodeURIComponent(theme)}&limit=100`);
+        renderLogs(res.logs || []);
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    function renderLogs(logs) {
+      const tb = document.getElementById("logsTbody");
+      tb.innerHTML = logs.map(l => `<tr>
+        <td class="muted">${new Date(l.created_at).toLocaleString()}</td>
+        <td><span class="pill info">${escapeHtml(THEME_LABELS[l.theme] || l.theme || "-")}</span></td>
+        <td>${escapeHtml(l.to_email)}</td>
+        <td class="mono">${escapeHtml(l.from_email || "-")}</td>
+        <td>${escapeHtml(l.template_name || "-")}</td>
+        <td>${l.attachment_count}</td>
+        <td><span class="pill ${l.status === 'sent' ? '' : 'danger'}">${l.status}</span></td>
+        <td class="muted" style="max-width:220px;">${escapeHtml(l.error_message || "-")}</td>
+      </tr>`).join("") || `<tr><td colspan="8" class="muted">No send logs yet.</td></tr>`;
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    init();
+  </script>
+</body>
+
+</html>
