@@ -505,6 +505,20 @@
           Attachment Each)</h2>
         <div id="themesOverviewGrid" class="theme-grid"></div>
 
+        <div class="card" style="margin-bottom:18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <div>
+              <h2 style="margin:0;">Sender Gmail Accounts (Activate / Deactivate for Sending)</h2>
+              <div class="muted">Only <strong>Active</strong> Gmail accounts are picked when sending emails.</div>
+            </div>
+            <div class="row-actions">
+              <button class="small-btn primary" onclick="toggleAllAccounts(true)">Activate All</button>
+              <button class="small-btn warn" onclick="toggleAllAccounts(false)">Deactivate All</button>
+            </div>
+          </div>
+          <div id="overviewAccountsGrid" class="theme-grid" style="margin-bottom:0;"></div>
+        </div>
+
         <div class="card">
           <h2>Campaign & Rate Settings (pg_cron runs every 1 minute)</h2>
           <form onsubmit="saveSettings(event)" class="form-grid">
@@ -573,7 +587,13 @@
         </div>
 
         <div class="card">
-          <h3>Configured Gmail Accounts</h3>
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+            <h3 style="margin:0;">Configured Gmail Accounts</h3>
+            <div class="row-actions">
+              <button class="small-btn primary" onclick="toggleAllAccounts(true)">Activate All</button>
+              <button class="small-btn warn" onclick="toggleAllAccounts(false)">Deactivate All</button>
+            </div>
+          </div>
           <div style="overflow-x:auto;">
             <table>
               <thead>
@@ -674,33 +694,50 @@
       <section id="tab-leads" class="hidden">
         <div class="sub-pills" id="leadsThemePills"></div>
 
-        <div class="card" style="margin-bottom:16px;">
-          <h3>Import <code>leads.xlsx</code> / <code>.csv</code> into <span id="importThemeBadge"
-              class="pill info">Electronic Components</span></h3>
-          <div class="form-grid">
-            <div>
-              <label>Target Theme Database</label>
-              <select id="leadsThemeSelect" onchange="selectLeadsTheme(this.value)">
-                <option value="lidar">LiDAR</option>
-                <option value="electronic_components">Electronic Components</option>
-                <option value="cobots_robots">Cobots & Robots</option>
-                <option value="aerial_intelligence">Aerial Intelligence</option>
-              </select>
+        <div class="two-col" style="margin-bottom:16px;">
+          <div class="card">
+            <h3>Import <code>leads.xlsx</code> / <code>.csv</code> into <span id="importThemeBadge"
+                class="pill info">Electronic Components</span></h3>
+            <div class="form-grid">
+              <div>
+                <label>Target Theme Database</label>
+                <select id="leadsThemeSelect" onchange="selectLeadsTheme(this.value)">
+                  <option value="lidar">LiDAR</option>
+                  <option value="electronic_components">Electronic Components</option>
+                  <option value="cobots_robots">Cobots & Robots</option>
+                  <option value="aerial_intelligence">Aerial Intelligence</option>
+                </select>
+              </div>
+              <div><label>Excel / CSV File</label><input id="leadsFileInput" type="file" accept=".xlsx,.xls,.csv" /></div>
+              <div><label>Email Column (optional)</label><input id="leadsEmailCol" placeholder="auto-detect" /></div>
+              <div><label>Name Column (optional)</label><input id="leadsNameCol" placeholder="auto-detect" /></div>
+              <div><label>Company Column (optional)</label><input id="leadsCompanyCol" placeholder="auto-detect" /></div>
+              <div><label>Batch Tag</label><input id="leadsBatchTag" placeholder="batch-1" /></div>
+              <div style="display:flex;align-items:center;gap:8px;padding-top:18px;">
+                <input id="leadsResetExisting" type="checkbox" style="width:auto;" />
+                <label for="leadsResetExisting" style="margin:0;">Re-queue if already in this theme</label>
+              </div>
+              <div style="display:flex;align-items:flex-end;gap:8px;">
+                <button class="primary" style="flex:1;" onclick="uploadLeadsFile()">Import File</button>
+                <button type="button" onclick="downloadLeadsTemplate()" title="Download sample CSV template">Template CSV</button>
+              </div>
             </div>
-            <div><label>Excel / CSV File</label><input id="leadsFileInput" type="file" accept=".xlsx,.xls,.csv" /></div>
-            <div><label>Email Column (optional)</label><input id="leadsEmailCol" placeholder="auto-detect" /></div>
-            <div><label>Name Column (optional)</label><input id="leadsNameCol" placeholder="auto-detect" /></div>
-            <div><label>Company Column (optional)</label><input id="leadsCompanyCol" placeholder="auto-detect" /></div>
-            <div><label>Batch Tag</label><input id="leadsBatchTag" placeholder="batch-1" /></div>
-            <div style="display:flex;align-items:center;gap:8px;padding-top:18px;">
-              <input id="leadsResetExisting" type="checkbox" style="width:auto;" />
-              <label for="leadsResetExisting" style="margin:0;">Re-queue if already in this theme</label>
-            </div>
-            <div style="display:flex;align-items:flex-end;">
-              <button class="primary" style="width:100%;" onclick="uploadLeadsFile()">Import into Theme DB</button>
-            </div>
+            <div id="importSummary" class="muted" style="margin-top:10px;"></div>
           </div>
-          <div id="importSummary" class="muted" style="margin-top:10px;"></div>
+
+          <div class="card">
+            <h3>Paste Emails Directly into <span id="pasteThemeBadge" class="pill info">Electronic Components</span></h3>
+            <p class="muted" style="margin-top:0;">
+              Paste emails from any text file separated by <strong>semicolon (<code>;</code>)</strong>, <strong>comma (<code>,</code>)</strong>, or <strong>new lines</strong>. Uses the Target Theme &amp; Re-queue setting on the left.
+            </p>
+            <textarea id="leadsPasteText" style="min-height:135px;" oninput="updatePastePreview()"
+              placeholder="buyer1@company.com; buyer2@company.com&#10;buyer3@firm.com, John &lt;john@acme.com&gt;&#10;buyer4@tech.io"></textarea>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap;">
+              <span id="pasteCountHint" class="mono muted">0 unique email(s) detected</span>
+              <button class="primary" onclick="importPastedEmails()">Import Pasted Emails</button>
+            </div>
+            <div id="pasteImportSummary" class="muted" style="margin-top:8px;"></div>
+          </div>
         </div>
 
         <div class="card">
@@ -882,7 +919,10 @@
     function selectLeadsTheme(slug) {
       ACTIVE_LEADS_THEME = slug;
       document.getElementById("leadsThemeSelect").value = slug;
-      document.getElementById("importThemeBadge").textContent = THEME_LABELS[slug] || slug;
+      const label = THEME_LABELS[slug] || slug;
+      document.getElementById("importThemeBadge").textContent = label;
+      const pasteBadge = document.getElementById("pasteThemeBadge");
+      if (pasteBadge) pasteBadge.textContent = label;
     }
 
     function selectLeadsViewTheme(slug) {
@@ -1175,18 +1215,50 @@
     }
 
     function renderAccounts(accounts) {
+      const ovGrid = document.getElementById("overviewAccountsGrid");
+      if (ovGrid) {
+        ovGrid.innerHTML = accounts.map(a => {
+          const pct = Math.min(100, Math.round((a.sent_today / a.daily_limit) * 100));
+          return `
+            <div style="border:1px solid ${a.is_active ? 'rgba(62,207,142,0.35)' : 'var(--border)'};border-radius:8px;padding:12px;background:var(--bg);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                <strong style="font-size:0.86rem;word-break:break-all;">${escapeHtml(a.email)}</strong>
+                <span class="pill ${a.is_active ? '' : 'danger'}">${a.is_active ? 'Active' : 'Deactivated'}</span>
+              </div>
+              <div class="muted" style="margin-bottom:6px;">Today: ${a.sent_today} / ${a.daily_limit} · Total: ${a.total_sent}</div>
+              <div class="progress" style="margin-bottom:10px;"><div style="width:${pct}%"></div></div>
+              <div class="row-actions">
+                <button class="small-btn ${a.is_active ? 'warn' : 'primary'}" onclick="toggleAccount('${a.id}', ${!a.is_active}, '${escapeHtml(a.email)}')">
+                  ${a.is_active ? 'Deactivate' : 'Activate'}
+                </button>
+                <button class="small-btn" onclick="testAccount('${a.id}', '${escapeHtml(a.email)}')">Test</button>
+              </div>
+            </div>
+          `;
+        }).join("") || `<div class="muted">No Gmail accounts configured.</div>`;
+      }
+
       const tb = document.getElementById("accountsTbody");
       tb.innerHTML = accounts.map(a => {
         const pct = Math.min(100, Math.round((a.sent_today / a.daily_limit) * 100));
         return `<tr>
           <td><strong>${escapeHtml(a.email)}</strong><br><span class="muted">${escapeHtml(a.sender_name || "")}</span></td>
-          <td style="min-width:130px;">${a.sent_today} / ${a.daily_limit}<div class="progress"><div style="width:${pct}%"></div></div></td>
+          <td style="min-width:170px;">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span>${a.sent_today} /</span>
+              <input type="number" min="1" max="2000" value="${a.daily_limit}" style="width:72px;padding:3px 6px;"
+                onchange="updateAccountLimit('${a.id}', this.value, '${escapeHtml(a.email)}')" />
+            </div>
+            <div class="progress"><div style="width:${pct}%"></div></div>
+          </td>
           <td>${a.total_sent}</td>
-          <td>${a.is_active ? '<span class="pill">Active</span>' : '<span class="pill danger">Disabled</span>'}</td>
+          <td>${a.is_active ? '<span class="pill">Active</span>' : '<span class="pill danger">Deactivated</span>'}</td>
           <td class="muted" style="max-width:220px;">${escapeHtml(a.last_error || "-")}</td>
           <td class="row-actions">
+            <button class="small-btn ${a.is_active ? 'warn' : 'primary'}" onclick="toggleAccount('${a.id}', ${!a.is_active}, '${escapeHtml(a.email)}')">
+              ${a.is_active ? "Deactivate" : "Activate"}
+            </button>
             <button class="small-btn" onclick="testAccount('${a.id}', '${escapeHtml(a.email)}')">Verify / Test</button>
-            <button class="small-btn" onclick="toggleAccount('${a.id}', ${!a.is_active})">${a.is_active ? "Disable" : "Enable"}</button>
             <button class="small-btn danger" onclick="deleteAccount('${a.id}')">Delete</button>
           </td>
         </tr>`;
@@ -1245,13 +1317,43 @@
       } catch (e) { showToast(e.message, true); }
     }
 
-    async function toggleAccount(id, isActive) {
+    async function toggleAccount(id, isActive, email = "") {
       try {
         await api("mailer-admin", "/accounts", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ id, is_active: isActive, consecutive_errors: 0, last_error: null }),
         });
+        showToast(`${email || "Account"} ${isActive ? "activated" : "deactivated"} for sending.`);
+        await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function toggleAllAccounts(isActive) {
+      try {
+        await api("mailer-admin", "/accounts", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            all: true,
+            is_active: isActive,
+            ...(isActive ? { consecutive_errors: 0, last_error: null } : {}),
+          }),
+        });
+        showToast(`All Gmail accounts ${isActive ? "activated" : "deactivated"}.`);
+        await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function updateAccountLimit(id, limitVal, email = "") {
+      const daily_limit = Math.max(1, Math.min(2000, Number(limitVal || 25)));
+      try {
+        await api("mailer-admin", "/accounts", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, daily_limit }),
+        });
+        showToast(`Updated ${email || "account"} daily limit to ${daily_limit}.`);
         await refreshAll();
       } catch (e) { showToast(e.message, true); }
     }
@@ -1425,6 +1527,82 @@
         await refreshAll();
         await loadLeads();
       } catch (e) { showToast(e.message, true); }
+    }
+
+    function parsePastedLeads(raw) {
+      const chunks = String(raw || "").split(/[;,\r\n]+/).map(s => s.trim()).filter(Boolean);
+      const emailRe = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
+      const seen = new Set();
+      const rows = [];
+
+      for (const chunk of chunks) {
+        const angleMatch = chunk.match(/^(.*?)<([^>]+)>/);
+        if (angleMatch) {
+          const email = angleMatch[2].trim().toLowerCase();
+          if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) && !seen.has(email)) {
+            seen.add(email);
+            const name = angleMatch[1].replace(/["']/g, "").trim();
+            rows.push({ email, ...(name ? { name } : {}) });
+          }
+          continue;
+        }
+        const matches = chunk.match(emailRe) || [];
+        for (const m of matches) {
+          const email = m.toLowerCase();
+          if (!seen.has(email)) {
+            seen.add(email);
+            rows.push({ email });
+          }
+        }
+      }
+      return rows;
+    }
+
+    function updatePastePreview() {
+      const rows = parsePastedLeads(document.getElementById("leadsPasteText").value);
+      document.getElementById("pasteCountHint").textContent = `${rows.length} unique email(s) detected`;
+    }
+
+    async function importPastedEmails() {
+      const raw = document.getElementById("leadsPasteText").value;
+      const rows = parsePastedLeads(raw);
+      if (rows.length === 0) {
+        return showToast("No valid email addresses found in pasted text.", true);
+      }
+
+      const theme = document.getElementById("leadsThemeSelect").value;
+      const batchTag = document.getElementById("leadsBatchTag").value.trim() || "pasted-emails";
+      const resetExisting = document.getElementById("leadsResetExisting").checked;
+
+      try {
+        const res = await api("import-leads", "", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            rows,
+            theme,
+            batch_tag: batchTag,
+            reset_existing: resetExisting,
+          }),
+        });
+        document.getElementById("pasteImportSummary").textContent =
+          `[${THEME_LABELS[res.theme] || res.theme}] Imported ${res.inserted_or_updated} lead(s) (duplicates skipped: ${res.duplicates_skipped}).`;
+        document.getElementById("leadsPasteText").value = "";
+        updatePastePreview();
+        showToast(`Imported ${res.inserted_or_updated} pasted email(s) into ${THEME_LABELS[theme]}!`);
+        await refreshAll();
+        await loadLeads();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    function downloadLeadsTemplate() {
+      const csv = "email,name,company\nbuyer1@example.com,Alex Smith,Acme Corp\nbuyer2@example.com,,Tech Systems\n";
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "leads_template.csv";
+      a.click();
+      URL.revokeObjectURL(a.href);
     }
 
     async function loadLeads() {
