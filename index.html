@@ -560,20 +560,27 @@
       <section id="tab-accounts" class="hidden">
         <div class="two-col" style="margin-bottom:16px;">
           <div class="card">
-            <h3>Add / Update Single Gmail Account</h3>
+            <h3>Add / Update Sender Account</h3>
             <form onsubmit="saveSingleAccount(event)" style="display:grid;gap:10px;">
               <div class="form-grid">
-                <div><label>Gmail Address</label><input id="accEmail" type="email" required
+                <div>
+                  <label>Provider</label>
+                  <select id="accAuthType" onchange="document.getElementById('accPass').required = (this.value === 'smtp_app_password')">
+                    <option value="smtp_app_password">Gmail SMTP (App Password)</option>
+                    <option value="brevo_api">Brevo API (Uses BREVO_API_KEY secret)</option>
+                  </select>
+                </div>
+                <div><label>Sender Email</label><input id="accEmail" type="email" required
                     placeholder="sender1@gmail.com" /></div>
-                <div><label>Sender Name</label><input id="accName" placeholder="Robros Next" /></div>
+                <div><label>Sender Name</label><input id="accName" placeholder="ROBROS-NEXT" /></div>
               </div>
               <div class="form-grid">
-                <div><label>16-char Gmail App Password</label><input id="accPass" type="password" required
+                <div><label>App Password (or optional Brevo Key override)</label><input id="accPass" type="password" required
                     placeholder="xxxx xxxx xxxx xxxx" /></div>
                 <div><label>Daily Limit</label><input id="accLimit" type="number" value="100" min="1" max="2000" />
                 </div>
               </div>
-              <button class="primary" type="submit">Save Gmail Account</button>
+              <button class="primary" type="submit">Save Sender Account</button>
             </form>
           </div>
           <div class="card">
@@ -1214,6 +1221,12 @@
       }
     }
 
+    function authBadge(authType) {
+      return authType === "brevo_api"
+        ? '<span class="pill info">Brevo API</span>'
+        : '<span class="pill paused">Gmail SMTP</span>';
+    }
+
     function renderAccounts(accounts) {
       const ovGrid = document.getElementById("overviewAccountsGrid");
       if (ovGrid) {
@@ -1221,10 +1234,11 @@
           const pct = Math.min(100, Math.round((a.sent_today / a.daily_limit) * 100));
           return `
             <div style="border:1px solid ${a.is_active ? 'rgba(62,207,142,0.35)' : 'var(--border)'};border-radius:8px;padding:12px;background:var(--bg);">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
                 <strong style="font-size:0.86rem;word-break:break-all;">${escapeHtml(a.email)}</strong>
                 <span class="pill ${a.is_active ? '' : 'danger'}">${a.is_active ? 'Active' : 'Deactivated'}</span>
               </div>
+              <div style="margin-bottom:6px;">${authBadge(a.auth_type)}</div>
               <div class="muted" style="margin-bottom:6px;">Today: ${a.sent_today} / ${a.daily_limit} · Total: ${a.total_sent}</div>
               <div class="progress" style="margin-bottom:10px;"><div style="width:${pct}%"></div></div>
               <div class="row-actions">
@@ -1235,14 +1249,14 @@
               </div>
             </div>
           `;
-        }).join("") || `<div class="muted">No Gmail accounts configured.</div>`;
+        }).join("") || `<div class="muted">No sender accounts configured.</div>`;
       }
 
       const tb = document.getElementById("accountsTbody");
       tb.innerHTML = accounts.map(a => {
         const pct = Math.min(100, Math.round((a.sent_today / a.daily_limit) * 100));
         return `<tr>
-          <td><strong>${escapeHtml(a.email)}</strong><br><span class="muted">${escapeHtml(a.sender_name || "")}</span></td>
+          <td><strong>${escapeHtml(a.email)}</strong> ${authBadge(a.auth_type)}<br><span class="muted">${escapeHtml(a.sender_name || "")}</span></td>
           <td style="min-width:170px;">
             <div style="display:flex;align-items:center;gap:6px;">
               <span>${a.sent_today} /</span>
@@ -1267,19 +1281,22 @@
 
     async function saveSingleAccount(e) {
       e.preventDefault();
+      const authType = document.getElementById("accAuthType").value;
+      const pass = document.getElementById("accPass").value.trim();
       try {
         await api("mailer-admin", "/accounts", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
+            auth_type: authType,
             email: document.getElementById("accEmail").value.trim(),
             sender_name: document.getElementById("accName").value.trim() || null,
-            app_password: document.getElementById("accPass").value.trim(),
+            ...(pass ? { app_password: pass } : {}),
             daily_limit: Number(document.getElementById("accLimit").value || 100),
           }),
         });
         e.target.reset();
-        showToast("Gmail account saved.");
+        showToast("Sender account saved.");
         await refreshAll();
       } catch (e) { showToast(e.message, true); }
     }
