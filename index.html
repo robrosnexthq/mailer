@@ -434,18 +434,26 @@
       <header>
         <div class="brand">
           <h1>
-            Supabase Multi-Gmail Mailer
+            Supabase Multi-Channel Mailer
             <span id="statusPill" class="pill paused">Loading...</span>
+            <span id="brevoStatusPill" class="pill paused">Brevo: Loading...</span>
           </h1>
           <p id="projSubtitle" class="mono"></p>
         </div>
         <div class="actions">
-          <button id="togglePauseBtn" class="warn" onclick="togglePause()">Pause / Resume</button>
-          <button id="sendBatchBtn" class="primary" onclick="triggerBatch(true)">Send Batch Now</button>
+          <div style="display:flex;gap:6px;background:var(--panel);padding:4px;border-radius:10px;border:1px solid var(--border);">
+            <button id="modBtnGmail" class="primary" onclick="switchModule('gmail')">Gmail Module</button>
+            <button id="modBtnBrevo" onclick="switchModule('brevo')">Brevo Module (300/day)</button>
+          </div>
           <button onclick="refreshAll()">Refresh</button>
           <button onclick="signOut()" title="Clear saved admin key">Lock</button>
         </div>
       </header>
+
+      <div id="gmailTopBar" class="actions" style="margin-bottom:14px;justify-content:flex-end;">
+        <button id="togglePauseBtn" class="warn" onclick="togglePause()">Pause / Resume Gmail</button>
+        <button id="sendBatchBtn" class="primary" onclick="triggerBatch(true)">Send Gmail Batch Now</button>
+      </div>
 
       <div id="batchProgressCard" class="card hidden" style="margin-bottom:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -462,7 +470,7 @@
         <div id="batchProgressList" class="batch-list"></div>
       </div>
 
-      <div class="tabs">
+      <div id="gmailTabsBar" class="tabs">
         <button class="tab active" onclick="switchTab('overview', this)">Overview & Themes</button>
         <button class="tab" onclick="switchTab('accounts', this)">Gmail Accounts (<span
             id="tabAccCount">0</span>)</button>
@@ -473,6 +481,101 @@
             id="tabLeadCount">0</span>)</button>
         <button class="tab" onclick="switchTab('logs', this)">Send Logs</button>
       </div>
+
+      <!-- DEDICATED BREVO MODULE (TOTALLY SEPARATE) -->
+      <section id="module-brevo" class="hidden">
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+          <div>
+            <h2 style="margin:0;display:flex;align-items:center;gap:8px;">
+              Brevo Relay Module (Independent 300/day Automation)
+              <span id="brevoModulePill" class="pill paused">PAUSED</span>
+            </h2>
+            <div class="muted">Runs independently via <code>process-brevo-queue</code> &amp; <code>pg_cron</code> (every 4 min). Uses your verified Brevo senders and shared lead databases.</div>
+          </div>
+          <div class="actions">
+            <button id="brevoTogglePauseBtn" class="warn" onclick="toggleBrevoPause()">Start Brevo Auto-Sending</button>
+            <button id="brevoSendBatchBtn" class="primary" onclick="triggerBrevoBatch(true)">Send Brevo Batch Now</button>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <div class="stat-label">Brevo Sent Today</div>
+            <div class="stat-val" id="brevoKpiToday">0 / 300</div>
+            <div class="progress"><div id="brevoKpiBar" style="width:0%"></div></div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Total Sent via Brevo</div>
+            <div class="stat-val" id="brevoKpiTotal">0</div>
+            <div class="stat-sub" id="brevoKpiLastSent">Last sent: -</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Active Brevo Senders</div>
+            <div class="stat-val" id="brevoKpiSenders">0</div>
+            <div class="stat-sub">Rotates randomly per email</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Selected Themes Pending</div>
+            <div class="stat-val" id="brevoKpiPending">0</div>
+            <div class="stat-sub" id="brevoKpiThemesLabel">electronic_components</div>
+          </div>
+        </div>
+
+        <div class="two-col" style="margin-bottom:16px;">
+          <div class="card">
+            <h3>Brevo Campaign Settings &amp; Theme Selection</h3>
+            <form onsubmit="saveBrevoSettings(event)" style="display:grid;gap:12px;">
+              <div class="form-grid">
+                <div><label>Daily Limit (Brevo Free = 300)</label><input id="brevoDailyLimit" type="number" min="1" max="50000" /></div>
+                <div><label>Batch Size (per 4-min tick)</label><input id="brevoBatchSize" type="number" min="1" max="25" /></div>
+                <div><label>Timezone</label><input id="brevoTimezone" placeholder="UTC or Asia/Kolkata" /></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <input id="brevoIncludeAtt" type="checkbox" style="width:auto;" />
+                <label for="brevoIncludeAtt" style="margin:0;">Attach theme PDF (e.g. <code>robros-next_ecomponents.pdf</code>)</label>
+              </div>
+              <div>
+                <label>Themes Enabled for Brevo</label>
+                <div id="brevoThemesCheckboxes" style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-top:6px;"></div>
+              </div>
+              <button type="submit" class="primary">Save Brevo Settings</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Add Verified Brevo Sender</h3>
+            <p class="muted" style="margin-top:0;">Must be verified inside your Brevo account. Senders rotate randomly under your 300/day account limit.</p>
+            <form onsubmit="saveBrevoSender(event)" style="display:grid;gap:10px;">
+              <div class="form-grid">
+                <div><label>Verified Sender Email</label><input id="brevoSenderEmail" type="email" required placeholder="sales@robros-next.com" /></div>
+                <div><label>Sender Display Name</label><input id="brevoSenderName" required placeholder="ROBROS-NEXT" /></div>
+                <div><label>Reply-To (optional)</label><input id="brevoSenderReplyTo" type="email" placeholder="sales@robros-next.com" /></div>
+              </div>
+              <button type="submit" class="primary">Add / Update Brevo Sender</button>
+            </form>
+
+            <h3 style="margin-top:18px;">Brevo Senders</h3>
+            <table>
+              <thead>
+                <tr><th>Sender</th><th>Today / Total</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="brevoSendersTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Recent Brevo Send Logs</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr><th>Time</th><th>Theme</th><th>To</th><th>From Sender</th><th>Template</th><th>PDF</th><th>Status</th><th>Error</th></tr>
+              </thead>
+              <tbody id="brevoLogsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
 
       <!-- OVERVIEW -->
       <section id="tab-overview">
@@ -560,27 +663,20 @@
       <section id="tab-accounts" class="hidden">
         <div class="two-col" style="margin-bottom:16px;">
           <div class="card">
-            <h3>Add / Update Sender Account</h3>
+            <h3>Add / Update Single Gmail Account</h3>
             <form onsubmit="saveSingleAccount(event)" style="display:grid;gap:10px;">
               <div class="form-grid">
-                <div>
-                  <label>Provider</label>
-                  <select id="accAuthType" onchange="document.getElementById('accPass').required = (this.value === 'smtp_app_password')">
-                    <option value="smtp_app_password">Gmail SMTP (App Password)</option>
-                    <option value="brevo_api">Brevo API (Uses BREVO_API_KEY secret)</option>
-                  </select>
-                </div>
-                <div><label>Sender Email</label><input id="accEmail" type="email" required
+                <div><label>Gmail Address</label><input id="accEmail" type="email" required
                     placeholder="sender1@gmail.com" /></div>
-                <div><label>Sender Name</label><input id="accName" placeholder="ROBROS-NEXT" /></div>
+                <div><label>Sender Name</label><input id="accName" placeholder="Robros Next" /></div>
               </div>
               <div class="form-grid">
-                <div><label>App Password (or optional Brevo Key override)</label><input id="accPass" type="password" required
+                <div><label>16-char Gmail App Password</label><input id="accPass" type="password" required
                     placeholder="xxxx xxxx xxxx xxxx" /></div>
                 <div><label>Daily Limit</label><input id="accLimit" type="number" value="100" min="1" max="2000" />
                 </div>
               </div>
-              <button class="primary" type="submit">Save Sender Account</button>
+              <button class="primary" type="submit">Save Gmail Account</button>
             </form>
           </div>
           <div class="card">
@@ -786,15 +882,22 @@
       <!-- LOGS -->
       <section id="tab-logs" class="hidden">
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap;">
             <h3 style="margin:0;">Recent Email Logs</h3>
-            <select id="logsThemeFilter" onchange="loadLogs()" style="width:auto;">
-              <option value="all">All Themes</option>
-              <option value="lidar">LiDAR</option>
-              <option value="electronic_components">Electronic Components</option>
-              <option value="cobots_robots">Cobots & Robots</option>
-              <option value="aerial_intelligence">Aerial Intelligence</option>
-            </select>
+            <div class="row-actions">
+              <select id="logsProviderFilter" onchange="loadLogs()" style="width:auto;">
+                <option value="all">All Providers</option>
+                <option value="gmail">Gmail Only</option>
+                <option value="brevo">Brevo Only</option>
+              </select>
+              <select id="logsThemeFilter" onchange="loadLogs()" style="width:auto;">
+                <option value="all">All Themes</option>
+                <option value="lidar">LiDAR</option>
+                <option value="electronic_components">Electronic Components</option>
+                <option value="cobots_robots">Cobots & Robots</option>
+                <option value="aerial_intelligence">Aerial Intelligence</option>
+              </select>
+            </div>
           </div>
           <div style="overflow-x:auto;">
             <table>
@@ -893,7 +996,27 @@
       document.getElementById("authSection").classList.remove("hidden");
     }
 
+    let ACTIVE_MODULE = "gmail";
+    let ACTIVE_GMAIL_TAB = "overview";
+    let BREVO_STATS = null;
+
+    function switchModule(mod) {
+      ACTIVE_MODULE = mod;
+      const isBrevo = mod === "brevo";
+      document.getElementById("modBtnGmail").className = isBrevo ? "" : "primary";
+      document.getElementById("modBtnBrevo").className = isBrevo ? "primary" : "";
+      document.getElementById("gmailTopBar").classList.toggle("hidden", isBrevo);
+      document.getElementById("gmailTabsBar").classList.toggle("hidden", isBrevo);
+      document.getElementById("module-brevo").classList.toggle("hidden", !isBrevo);
+
+      document.querySelectorAll("section[id^='tab-']").forEach(s => {
+        if (isBrevo) s.classList.add("hidden");
+        else s.classList.toggle("hidden", s.id !== `tab-${ACTIVE_GMAIL_TAB}`);
+      });
+    }
+
     function switchTab(name, btn) {
+      ACTIVE_GMAIL_TAB = name;
       document.querySelectorAll("section[id^='tab-']").forEach(s => s.classList.add("hidden"));
       document.getElementById(`tab-${name}`).classList.remove("hidden");
       document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
@@ -943,19 +1066,22 @@
 
     async function refreshAll() {
       try {
-        const [statsRes, tplRes, attRes] = await Promise.all([
+        const [statsRes, tplRes, attRes, brevoRes] = await Promise.all([
           api("mailer-admin", "/stats"),
           api("mailer-admin", "/templates"),
           api("mailer-admin", "/attachments"),
+          api("mailer-admin", "/brevo/stats"),
         ]);
         STATS = statsRes.stats;
         ALL_TEMPLATES = tplRes.templates || [];
+        BREVO_STATS = brevoRes.stats;
         renderOverview(statsRes.stats);
         renderThemesOverview(statsRes.stats.themes || []);
         renderAccounts(statsRes.stats.accounts || []);
         renderTemplates(ALL_TEMPLATES);
         renderAttachments(attRes.attachments || []);
         renderLogs(statsRes.recent_logs || []);
+        renderBrevoModule(brevoRes.stats, brevoRes.recent_logs || []);
       } catch (e) {
         showToast(e.message, true);
       }
@@ -1117,15 +1243,24 @@
     }
 
     async function triggerBatch(force = true, theme = null) {
+      return runStreamBatch("process-queue", "sendBatchBtn", force, theme);
+    }
+
+    async function triggerBrevoBatch(force = true, theme = null) {
+      return runStreamBatch("process-brevo-queue", "brevoSendBatchBtn", force, theme);
+    }
+
+    async function runStreamBatch(fnSlug, btnId, force = true, theme = null) {
       if (BATCH_RUNNING) return showToast("A batch is already sending.", true);
       BATCH_RUNNING = true;
-      const sendBtn = document.getElementById("sendBatchBtn");
+      const sendBtn = document.getElementById(btnId);
       if (sendBtn) sendBtn.disabled = true;
       BATCH_ITEMS = [];
-      renderBatchProgress(theme ? `Starting ${THEME_LABELS[theme]} batch...` : "Claiming pending leads...", false);
+      const prefix = fnSlug === "process-brevo-queue" ? "[Brevo] " : "[Gmail] ";
+      renderBatchProgress(prefix + (theme ? `Starting ${THEME_LABELS[theme]} batch...` : "Claiming pending leads..."), false);
 
       try {
-        const res = await fetch(`${CFG.supabaseUrl}/functions/v1/process-queue`, {
+        const res = await fetch(`${CFG.supabaseUrl}/functions/v1/${fnSlug}`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -1221,12 +1356,6 @@
       }
     }
 
-    function authBadge(authType) {
-      return authType === "brevo_api"
-        ? '<span class="pill info">Brevo API</span>'
-        : '<span class="pill paused">Gmail SMTP</span>';
-    }
-
     function renderAccounts(accounts) {
       const ovGrid = document.getElementById("overviewAccountsGrid");
       if (ovGrid) {
@@ -1238,7 +1367,6 @@
                 <strong style="font-size:0.86rem;word-break:break-all;">${escapeHtml(a.email)}</strong>
                 <span class="pill ${a.is_active ? '' : 'danger'}">${a.is_active ? 'Active' : 'Deactivated'}</span>
               </div>
-              <div style="margin-bottom:6px;">${authBadge(a.auth_type)}</div>
               <div class="muted" style="margin-bottom:6px;">Today: ${a.sent_today} / ${a.daily_limit} · Total: ${a.total_sent}</div>
               <div class="progress" style="margin-bottom:10px;"><div style="width:${pct}%"></div></div>
               <div class="row-actions">
@@ -1249,14 +1377,14 @@
               </div>
             </div>
           `;
-        }).join("") || `<div class="muted">No sender accounts configured.</div>`;
+        }).join("") || `<div class="muted">No Gmail accounts configured.</div>`;
       }
 
       const tb = document.getElementById("accountsTbody");
       tb.innerHTML = accounts.map(a => {
         const pct = Math.min(100, Math.round((a.sent_today / a.daily_limit) * 100));
         return `<tr>
-          <td><strong>${escapeHtml(a.email)}</strong> ${authBadge(a.auth_type)}<br><span class="muted">${escapeHtml(a.sender_name || "")}</span></td>
+          <td><strong>${escapeHtml(a.email)}</strong><br><span class="muted">${escapeHtml(a.sender_name || "")}</span></td>
           <td style="min-width:170px;">
             <div style="display:flex;align-items:center;gap:6px;">
               <span>${a.sent_today} /</span>
@@ -1281,22 +1409,19 @@
 
     async function saveSingleAccount(e) {
       e.preventDefault();
-      const authType = document.getElementById("accAuthType").value;
-      const pass = document.getElementById("accPass").value.trim();
       try {
         await api("mailer-admin", "/accounts", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            auth_type: authType,
             email: document.getElementById("accEmail").value.trim(),
             sender_name: document.getElementById("accName").value.trim() || null,
-            ...(pass ? { app_password: pass } : {}),
+            app_password: document.getElementById("accPass").value.trim(),
             daily_limit: Number(document.getElementById("accLimit").value || 100),
           }),
         });
         e.target.reset();
-        showToast("Sender account saved.");
+        showToast("Gmail account saved.");
         await refreshAll();
       } catch (e) { showToast(e.message, true); }
     }
@@ -1699,8 +1824,170 @@
     async function loadLogs() {
       try {
         const theme = document.getElementById("logsThemeFilter").value;
-        const res = await api("mailer-admin", `/logs?theme=${encodeURIComponent(theme)}&limit=100`);
+        const provider = document.getElementById("logsProviderFilter")?.value || "all";
+        const res = await api("mailer-admin", `/logs?theme=${encodeURIComponent(theme)}&provider=${encodeURIComponent(provider)}&limit=100`);
         renderLogs(res.logs || []);
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    function renderBrevoModule(bs, logs) {
+      if (!bs) return;
+      const set = bs.settings;
+      const senders = bs.senders || [];
+      const themes = bs.themes || [];
+      const activeThemes = new Set(set.active_themes || []);
+
+      const topPill = document.getElementById("brevoStatusPill");
+      const modPill = document.getElementById("brevoModulePill");
+      const stateLabel = set.is_paused ? "PAUSED" : "RUNNING (CRON 4m)";
+      if (topPill) {
+        topPill.textContent = `Brevo: ${set.is_paused ? "PAUSED" : "RUNNING"}`;
+        topPill.className = set.is_paused ? "pill paused" : "pill";
+      }
+      if (modPill) {
+        modPill.textContent = stateLabel;
+        modPill.className = set.is_paused ? "pill paused" : "pill";
+      }
+      document.getElementById("brevoTogglePauseBtn").textContent = set.is_paused ? "Start Brevo Auto-Sending" : "Pause Brevo Sending";
+
+      const pct = Math.min(100, Math.round((set.sent_today / set.daily_limit) * 100));
+      document.getElementById("brevoKpiToday").textContent = `${set.sent_today} / ${set.daily_limit}`;
+      document.getElementById("brevoKpiBar").style.width = `${pct}%`;
+      document.getElementById("brevoKpiTotal").textContent = set.total_sent;
+      document.getElementById("brevoKpiLastSent").textContent = set.last_sent_at ? `Last sent: ${new Date(set.last_sent_at).toLocaleString()}` : "Last sent: -";
+
+      const activeSenders = senders.filter(s => s.is_active);
+      document.getElementById("brevoKpiSenders").textContent = `${activeSenders.length} / ${senders.length}`;
+
+      const pendingInThemes = themes.filter(t => activeThemes.has(t.slug)).reduce((sum, t) => sum + Number(t.pending || 0), 0);
+      document.getElementById("brevoKpiPending").textContent = pendingInThemes;
+      document.getElementById("brevoKpiThemesLabel").textContent =
+        [...activeThemes].map(s => THEME_LABELS[s] || s).join(", ") || "None selected";
+
+      document.getElementById("brevoDailyLimit").value = set.daily_limit;
+      document.getElementById("brevoBatchSize").value = set.batch_size;
+      document.getElementById("brevoTimezone").value = set.timezone;
+      document.getElementById("brevoIncludeAtt").checked = Boolean(set.include_attachment);
+
+      document.getElementById("brevoThemesCheckboxes").innerHTML = themes.map(t => `
+        <label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);margin:0;cursor:pointer;">
+          <input type="checkbox" class="brevo-theme-cb" value="${escapeHtml(t.slug)}" ${activeThemes.has(t.slug) ? "checked" : ""} style="width:auto;" />
+          <span><strong>${escapeHtml(t.label)}</strong> <span class="muted">(${t.pending} pending)</span></span>
+        </label>
+      `).join("");
+
+      document.getElementById("brevoSendersTbody").innerHTML = senders.map(s => `
+        <tr>
+          <td><strong>${escapeHtml(s.email)}</strong><br><span class="muted">${escapeHtml(s.sender_name || "")}</span></td>
+          <td>${s.sent_today} / ${s.total_sent}</td>
+          <td>${s.is_active ? '<span class="pill">Active</span>' : '<span class="pill danger">Deactivated</span>'}</td>
+          <td class="row-actions">
+            <button class="small-btn ${s.is_active ? 'warn' : 'primary'}" onclick="toggleBrevoSender('${s.id}', ${!s.is_active}, '${escapeHtml(s.email)}')">${s.is_active ? 'Deactivate' : 'Activate'}</button>
+            <button class="small-btn" onclick="testBrevoSender('${s.id}', '${escapeHtml(s.email)}')">Test</button>
+            <button class="small-btn danger" onclick="deleteBrevoSender('${s.id}')">Delete</button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="4" class="muted">No Brevo senders added yet.</td></tr>`;
+
+      document.getElementById("brevoLogsTbody").innerHTML = (logs || []).map(l => `
+        <tr>
+          <td class="muted">${new Date(l.created_at).toLocaleString()}</td>
+          <td><span class="pill info">${escapeHtml(THEME_LABELS[l.theme] || l.theme || "-")}</span></td>
+          <td>${escapeHtml(l.to_email)}</td>
+          <td class="mono">${escapeHtml(l.from_email || "-")}</td>
+          <td>${escapeHtml(l.template_name || "-")}</td>
+          <td>${l.attachment_count}</td>
+          <td><span class="pill ${l.status === 'sent' ? '' : 'danger'}">${l.status}</span></td>
+          <td class="muted" style="max-width:220px;">${escapeHtml(l.error_message || "-")}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="8" class="muted">No Brevo sends yet.</td></tr>`;
+    }
+
+    async function toggleBrevoPause() {
+      if (!BREVO_STATS) return;
+      try {
+        await api("mailer-admin", "/brevo/settings", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ is_paused: !BREVO_STATS.settings.is_paused }),
+        });
+        showToast(BREVO_STATS.settings.is_paused ? "Brevo auto-sending started!" : "Brevo auto-sending paused.");
+        await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function saveBrevoSettings(e) {
+      e.preventDefault();
+      const selectedThemes = Array.from(document.querySelectorAll(".brevo-theme-cb:checked")).map(el => el.value);
+      try {
+        await api("mailer-admin", "/brevo/settings", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            daily_limit: Number(document.getElementById("brevoDailyLimit").value || 300),
+            batch_size: Number(document.getElementById("brevoBatchSize").value || 1),
+            timezone: document.getElementById("brevoTimezone").value.trim() || "UTC",
+            include_attachment: document.getElementById("brevoIncludeAtt").checked,
+            active_themes: selectedThemes,
+          }),
+        });
+        showToast("Brevo settings saved.");
+        await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function saveBrevoSender(e) {
+      e.preventDefault();
+      try {
+        await api("mailer-admin", "/brevo/senders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: document.getElementById("brevoSenderEmail").value.trim(),
+            sender_name: document.getElementById("brevoSenderName").value.trim() || "ROBROS-NEXT",
+            reply_to: document.getElementById("brevoSenderReplyTo").value.trim() || null,
+          }),
+        });
+        e.target.reset();
+        showToast("Brevo sender saved.");
+        await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function toggleBrevoSender(id, isActive, email) {
+      try {
+        await api("mailer-admin", "/brevo/senders", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, is_active: isActive }),
+        });
+        showToast(`Brevo sender ${email} ${isActive ? "activated" : "deactivated"}.`);
+        await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function testBrevoSender(id, email) {
+      const to = prompt(`Verify Brevo SMTP Relay for ${email}.\nOptional: enter a recipient email to send a test email (leave blank to verify only):`);
+      if (to === null) return;
+      try {
+        const res = await api("test-account", "", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            brevo_sender_id: id,
+            ...(to.trim() ? { to_email: to.trim(), include_attachments: true, theme: "electronic_components" } : {}),
+          }),
+        });
+        showToast(res.verification?.details || "Brevo sender verified!");
+        await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function deleteBrevoSender(id) {
+      if (!confirm("Delete this Brevo sender?")) return;
+      try {
+        await api("mailer-admin", `/brevo/senders?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+        await refreshAll();
       } catch (e) { showToast(e.message, true); }
     }
 
