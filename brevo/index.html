@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brevo Mailer (300/day) — ROBROS-NEXT</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #192234;
+      --border: #273248;
+      --text: #e6edf7;
+      --muted: #93a4bd;
+      --accent: #3ecf8e;
+      --blue: #60a5fa;
+      --danger: #f87171;
+      --warn: #fbbf24;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }
+    .wrap { max-width: 1260px; margin: 0 auto; padding: 20px; }
+    header { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+    .brand h1 { margin: 0; font-size: 1.35rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand p { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; background: rgba(62, 207, 142, 0.14); color: var(--accent); border: 1px solid rgba(62, 207, 142, 0.35); }
+    .pill.paused { background: rgba(251, 191, 36, 0.14); color: var(--warn); border-color: rgba(251, 191, 36, 0.35); }
+    .pill.danger { background: rgba(248, 113, 113, 0.14); color: var(--danger); border-color: rgba(248, 113, 113, 0.35); }
+    .pill.info { background: rgba(96, 165, 250, 0.14); color: var(--blue); border-color: rgba(96, 165, 250, 0.35); }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, a.nav-btn { cursor: pointer; border: 1px solid var(--border); background: var(--panel-2); color: var(--text); padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; text-decoration: none; transition: 0.15s ease; display: inline-flex; align-items: center; }
+    button:hover, a.nav-btn:hover { border-color: #3d4e6f; background: #202c42; }
+    button.primary { background: var(--blue); color: #07192f; border-color: var(--blue); }
+    button.primary:hover { background: #7bb6fc; }
+    button.green { background: var(--accent); color: #062116; border-color: var(--accent); }
+    button.warn { background: rgba(251, 191, 36, 0.16); color: var(--warn); border-color: rgba(251, 191, 36, 0.4); }
+    button.danger { background: rgba(248, 113, 113, 0.14); color: var(--danger); border-color: rgba(248, 113, 113, 0.35); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .tabs, .sub-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .tab, .sub-pill { padding: 8px 14px; border-radius: 8px; background: transparent; border: 1px solid transparent; color: var(--muted); }
+    .sub-pill { background: var(--panel); border-color: var(--border); font-size: 0.8rem; padding: 6px 12px; }
+    .tab.active, .sub-pill.active { background: var(--panel-2); border-color: var(--blue); color: var(--text); }
+    .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 18px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+    .card h2, .card h3 { margin: 0 0 10px; font-size: 1rem; }
+    .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-val { font-size: 1.65rem; font-weight: 700; margin-top: 4px; }
+    .stat-sub { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+    .two-col { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 0.86rem; font-family: inherit; }
+    textarea { min-height: 180px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .form-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.76rem; text-transform: uppercase; }
+    .progress { height: 7px; background: var(--bg); border-radius: 999px; overflow: hidden; margin-top: 4px; border: 1px solid var(--border); }
+    .progress > div { height: 100%; background: var(--blue); }
+    .hidden { display: none !important; }
+    .toast { position: fixed; bottom: 18px; right: 18px; background: var(--panel-2); border: 1px solid var(--border); padding: 12px 16px; border-radius: 10px; max-width: 440px; z-index: 999; box-shadow: 0 10px 30px rgba(0,0,0,0.5); font-size: 0.85rem; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .small-btn { padding: 4px 8px; font-size: 0.76rem; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    .auth-box { max-width: 480px; margin: 60px auto; }
+    .batch-list { display: grid; gap: 8px; margin-top: 12px; }
+    .batch-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 9px 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); font-size: 0.84rem; }
+    .batch-row.sent { border-color: rgba(62, 207, 142, 0.45); }
+    .batch-row.failed { border-color: rgba(248, 113, 113, 0.45); }
+    .batch-icon { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; background: var(--panel-2); color: var(--muted); flex-shrink: 0; }
+    .batch-icon.sent { background: rgba(62, 207, 142, 0.2); color: var(--accent); }
+    .batch-icon.failed { background: rgba(248, 113, 113, 0.2); color: var(--danger); }
+    .batch-icon.sending { background: rgba(96, 165, 250, 0.2); color: var(--blue); animation: pulse 1s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="authSection" class="card auth-box hidden">
+      <h2>Connect to Brevo Mailer</h2>
+      <p class="muted">Enter your Supabase Project URL and <code>MAILER_ADMIN_SECRET</code>.</p>
+      <div style="display:grid;gap:10px;margin-top:12px;">
+        <div><label>Supabase Project URL</label><input id="cfgUrl" value="https://nzbyqsuaindutjvrjfwx.supabase.co" /></div>
+        <div><label>MAILER_ADMIN_SECRET</label><input id="cfgSecret" type="password" placeholder="Paste MAILER_ADMIN_SECRET" /></div>
+        <button class="primary" onclick="saveManualConfig()">Connect</button>
+      </div>
+    </div>
+
+    <div id="app" class="hidden">
+      <header>
+        <div class="brand">
+          <h1>
+            Brevo Relay Mailer (300/day)
+            <span id="brevoModulePill" class="pill paused">Loading...</span>
+          </h1>
+          <p id="projSubtitle" class="mono"></p>
+        </div>
+        <div class="actions">
+          <a class="nav-btn" href="../gmail/">← Gmail Dashboard</a>
+          <button id="brevoTogglePauseBtn" class="warn" onclick="toggleBrevoPause()">Start Brevo Auto-Sending</button>
+          <button id="brevoSendBatchBtn" class="primary" onclick="triggerBrevoBatch(true)">Send Brevo Batch Now</button>
+          <button onclick="refreshAll()">Refresh</button>
+          <button onclick="signOut()">Lock</button>
+        </div>
+      </header>
+
+      <div id="batchProgressCard" class="card hidden" style="margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div>
+            <strong id="batchProgressTitle">Sending Brevo batch...</strong>
+            <span id="batchProgressCount" class="mono muted" style="margin-left:8px;"></span>
+          </div>
+          <button id="batchCloseBtn" class="small-btn hidden" onclick="document.getElementById('batchProgressCard').classList.add('hidden')">Dismiss</button>
+        </div>
+        <div class="progress" style="margin-top:8px;"><div id="batchProgressBar" style="width:0%"></div></div>
+        <div id="batchProgressList" class="batch-list"></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('overview', this)">Brevo Overview &amp; Settings</button>
+        <button class="tab" onclick="switchTab('senders', this)">Brevo Senders (<span id="tabSendersCount">0</span>)</button>
+        <button class="tab" onclick="switchTab('templates', this)">Templates (<span id="tabTplCount">0</span>)</button>
+        <button class="tab" onclick="switchTab('attachments', this)">Targeted Attachments (<span id="tabAttCount">0</span>)</button>
+        <button class="tab" onclick="switchTab('leads', this)">Theme Lead Databases (<span id="tabLeadCount">0</span>)</button>
+        <button class="tab" onclick="switchTab('logs', this)">Brevo Send Logs</button>
+      </div>
+
+      <!-- OVERVIEW -->
+      <section id="tab-overview">
+        <div class="grid">
+          <div class="card">
+            <div class="stat-label">Brevo Sent Today</div>
+            <div class="stat-val" id="brevoKpiToday">0 / 300</div>
+            <div class="progress"><div id="brevoKpiBar" style="width:0%"></div></div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Total Sent via Brevo</div>
+            <div class="stat-val" id="brevoKpiTotal">0</div>
+            <div class="stat-sub" id="brevoKpiLastSent">Last sent: -</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Active Brevo Senders</div>
+            <div class="stat-val" id="brevoKpiSenders">0</div>
+            <div class="stat-sub">Rotates randomly per email</div>
+          </div>
+          <div class="card">
+            <div class="stat-label">Selected Themes Pending</div>
+            <div class="stat-val" id="brevoKpiPending">0</div>
+            <div class="stat-sub" id="brevoKpiThemesLabel">electronic_components</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h3>Brevo Campaign Settings &amp; Theme Selection</h3>
+            <p class="muted" style="margin-top:0;">Runs independently in Supabase Cloud via <code>brevo-process-queue</code> (every 4 min) even when your laptop is off.</p>
+            <form onsubmit="saveBrevoSettings(event)" style="display:grid;gap:12px;">
+              <div class="form-grid">
+                <div><label>Daily Limit (Brevo Free = 300)</label><input id="brevoDailyLimit" type="number" min="1" max="50000" /></div>
+                <div><label>Batch Size (per 4-min tick)</label><input id="brevoBatchSize" type="number" min="1" max="25" /></div>
+                <div><label>Timezone</label><input id="brevoTimezone" placeholder="UTC or Asia/Kolkata" /></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <input id="brevoIncludeAtt" type="checkbox" style="width:auto;" />
+                <label for="brevoIncludeAtt" style="margin:0;">Attach theme PDF (e.g. <code>robros-next_ecomponents.pdf</code>)</label>
+              </div>
+              <div>
+                <label>Themes Enabled for Brevo</label>
+                <div id="brevoThemesCheckboxes" style="display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-top:6px;"></div>
+              </div>
+              <button type="submit" class="primary">Save Brevo Settings</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Quick Brevo Senders (Activate / Deactivate)</h3>
+            <div id="brevoQuickSenders" style="display:grid;gap:10px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SENDERS -->
+      <section id="tab-senders" class="hidden">
+        <div class="two-col" style="margin-bottom:16px;">
+          <div class="card">
+            <h3>Add / Update Verified Brevo Sender</h3>
+            <p class="muted" style="margin-top:0;">Email must be verified in your Brevo account. Senders rotate randomly under your 300/day account cap.</p>
+            <form onsubmit="saveBrevoSender(event)" style="display:grid;gap:10px;">
+              <div class="form-grid">
+                <div><label>Verified Sender Email</label><input id="brevoSenderEmail" type="email" required placeholder="sales@robros-next.com" /></div>
+                <div><label>Display Name</label><input id="brevoSenderName" required placeholder="ROBROS-NEXT" /></div>
+                <div><label>Reply-To (optional)</label><input id="brevoSenderReplyTo" type="email" placeholder="sales@robros-next.com" /></div>
+              </div>
+              <button type="submit" class="primary">Add / Update Brevo Sender</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Configured Brevo Senders</h3>
+            <table>
+              <thead><tr><th>Sender</th><th>Today / Total</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="brevoSendersTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TEMPLATES -->
+      <section id="tab-templates" class="hidden">
+        <div class="two-col" style="margin-bottom:16px;">
+          <div class="card">
+            <h3>Create / Update Email Template</h3>
+            <p class="muted" style="margin-top:0;">Use <code>{{contact_name}}</code> (defaults to <code>Team</code>), <code>{{first_name}}</code>, <code>{{company}}</code>, or any column from your sheet.</p>
+            <form onsubmit="saveTemplate(event)" style="display:grid;gap:10px;">
+              <div class="form-grid">
+                <div>
+                  <label>Theme</label>
+                  <select id="tplTheme">
+                    <option value="lidar">LiDAR</option>
+                    <option value="electronic_components">Electronic Components</option>
+                    <option value="cobots_robots">Cobots &amp; Robots</option>
+                    <option value="aerial_intelligence">Aerial Intelligence</option>
+                  </select>
+                </div>
+                <div><label>Template Name (unique)</label><input id="tplName" required placeholder="ecomp_1" /></div>
+                <div><label>Weight</label><input id="tplWeight" type="number" min="1" value="1" /></div>
+              </div>
+              <div><label>Subject</label><input id="tplSubject" required /></div>
+              <div><label>Body (Plain text or HTML)</label><textarea id="tplHtml" required></textarea></div>
+              <button class="primary" type="submit">Save Template</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3>Templates by Theme</h3>
+            <div class="sub-pills" id="tplFilterPills"></div>
+            <div id="templatesList" style="display:grid;gap:10px;max-height:620px;overflow-y:auto;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ATTACHMENTS -->
+      <section id="tab-attachments" class="hidden">
+        <div class="two-col">
+          <div class="card">
+            <h3>Upload Targeted Theme Attachment</h3>
+            <p class="muted">Each buyer receives <strong>only</strong> the attachment assigned to their theme (when Attach PDF is enabled).</p>
+            <div style="display:grid;gap:10px;">
+              <div>
+                <label>Assign to Theme</label>
+                <select id="attTheme">
+                  <option value="lidar">LiDAR</option>
+                  <option value="electronic_components">Electronic Components</option>
+                  <option value="cobots_robots">Cobots &amp; Robots</option>
+                  <option value="aerial_intelligence">Aerial Intelligence</option>
+                </select>
+              </div>
+              <div><label>Attachment File</label><input id="attFilesInput" type="file" multiple /></div>
+              <button class="primary" onclick="uploadAttachments()">Upload &amp; Assign to Theme</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Registered Theme Attachments</h3>
+            <table>
+              <thead><tr><th>Filename</th><th>Target Theme</th><th>Size</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="attachmentsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEADS -->
+      <section id="tab-leads" class="hidden">
+        <div class="sub-pills" id="leadsThemePills"></div>
+        <div class="two-col" style="margin-bottom:16px;">
+          <div class="card">
+            <h3>Import <code>leads.xlsx</code> / <code>.csv</code> into <span id="importThemeBadge" class="pill info">Electronic Components</span></h3>
+            <div class="form-grid">
+              <div>
+                <label>Target Theme Database</label>
+                <select id="leadsThemeSelect" onchange="selectLeadsTheme(this.value)">
+                  <option value="lidar">LiDAR</option>
+                  <option value="electronic_components">Electronic Components</option>
+                  <option value="cobots_robots">Cobots &amp; Robots</option>
+                  <option value="aerial_intelligence">Aerial Intelligence</option>
+                </select>
+              </div>
+              <div><label>Excel / CSV File</label><input id="leadsFileInput" type="file" accept=".xlsx,.xls,.csv" /></div>
+              <div><label>Email Column (optional)</label><input id="leadsEmailCol" placeholder="auto-detect" /></div>
+              <div><label>Name Column (optional)</label><input id="leadsNameCol" placeholder="auto-detect" /></div>
+              <div><label>Company Column (optional)</label><input id="leadsCompanyCol" placeholder="auto-detect" /></div>
+              <div><label>Batch Tag</label><input id="leadsBatchTag" placeholder="batch-1" /></div>
+              <div style="display:flex;align-items:center;gap:8px;padding-top:18px;">
+                <input id="leadsResetExisting" type="checkbox" style="width:auto;" />
+                <label for="leadsResetExisting" style="margin:0;">Re-queue if already in this theme</label>
+              </div>
+              <div style="display:flex;align-items:flex-end;gap:8px;">
+                <button class="primary" style="flex:1;" onclick="uploadLeadsFile()">Import File</button>
+                <button type="button" onclick="downloadLeadsTemplate()">Template CSV</button>
+              </div>
+            </div>
+            <div id="importSummary" class="muted" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="card">
+            <h3>Paste Emails Directly into <span id="pasteThemeBadge" class="pill info">Electronic Components</span></h3>
+            <p class="muted" style="margin-top:0;">Paste emails separated by <strong>semicolon (<code>;</code>)</strong>, <strong>comma (<code>,</code>)</strong>, or <strong>new lines</strong>.</p>
+            <textarea id="leadsPasteText" style="min-height:135px;" oninput="updatePastePreview()" placeholder="buyer1@company.com; buyer2@company.com&#10;buyer3@firm.com"></textarea>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap;">
+              <span id="pasteCountHint" class="mono muted">0 unique email(s) detected</span>
+              <button class="primary" onclick="importPastedEmails()">Import Pasted Emails</button>
+            </div>
+            <div id="pasteImportSummary" class="muted" style="margin-top:8px;"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+            <h3 style="margin:0;">Lead Database: <span id="leadsDbHeading">All Themes</span></h3>
+            <div class="row-actions">
+              <select id="leadStatusFilter" onchange="loadLeads()" style="width:auto;">
+                <option value="all">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="processing">Processing</option>
+                <option value="sent">Sent</option>
+                <option value="failed">Failed</option>
+                <option value="skipped">Skipped</option>
+              </select>
+              <button onclick="retryFailedLeads()">Retry Failed</button>
+              <button onclick="requeueAllLeads()">Re-queue Theme Leads</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Email</th><th>Theme DB</th><th>Name / Company</th><th>Status</th><th>Attempts</th><th>Last Error</th><th>Sent At</th><th>Actions</th></tr></thead>
+              <tbody id="leadsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- LOGS -->
+      <section id="tab-logs" class="hidden">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px;flex-wrap:wrap;">
+            <h3 style="margin:0;">Brevo Send Logs</h3>
+            <select id="logsThemeFilter" onchange="loadLogs()" style="width:auto;">
+              <option value="all">All Themes</option>
+              <option value="lidar">LiDAR</option>
+              <option value="electronic_components">Electronic Components</option>
+              <option value="cobots_robots">Cobots &amp; Robots</option>
+              <option value="aerial_intelligence">Aerial Intelligence</option>
+            </select>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Time</th><th>Theme</th><th>To</th><th>From Sender</th><th>Template</th><th>PDF</th><th>Status</th><th>Error</th></tr></thead>
+              <tbody id="brevoLogsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const THEME_LABELS = {
+      lidar: "LiDAR",
+      electronic_components: "Electronic Components",
+      cobots_robots: "Cobots & Robots",
+      aerial_intelligence: "Aerial Intelligence",
+    };
+
+    let CFG = { supabaseUrl: "", adminSecret: "" };
+    let BREVO_STATS = null;
+    let ALL_TEMPLATES = [];
+    let ACTIVE_TPL_FILTER = "all";
+    let ACTIVE_LEADS_THEME = "electronic_components";
+    let VIEW_LEADS_THEME = "all";
+    let BATCH_RUNNING = false;
+    let BATCH_ITEMS = [];
+
+    function showToast(msg, isErr = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.borderColor = isErr ? "var(--danger)" : "var(--blue)";
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 4500);
+    }
+
+    async function api(fnName, subPath = "", options = {}) {
+      const headers = new Headers(options.headers || {});
+      headers.set("x-admin-key", CFG.adminSecret);
+      const res = await fetch(`${CFG.supabaseUrl}/functions/v1/${fnName}${subPath}`, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || data.details || `HTTP ${res.status}`);
+      return data;
+    }
+
+    async function init() {
+      if (location.hostname === "127.0.0.1" || location.hostname === "localhost") {
+        try {
+          const res = await fetch("/config.json");
+          if (res.ok) CFG = await res.json();
+        } catch {}
+      }
+      if (!CFG.supabaseUrl) {
+        CFG.supabaseUrl = localStorage.getItem("sm_url") || "";
+        CFG.adminSecret = localStorage.getItem("sm_secret") || "";
+      }
+      if (!CFG.supabaseUrl || !CFG.adminSecret) {
+        document.getElementById("authSection").classList.remove("hidden");
+        return;
+      }
+      document.getElementById("authSection").classList.add("hidden");
+      document.getElementById("app").classList.remove("hidden");
+      document.getElementById("projSubtitle").textContent = CFG.supabaseUrl;
+      renderThemePills();
+      await refreshAll();
+    }
+
+    async function saveManualConfig() {
+      CFG.supabaseUrl = document.getElementById("cfgUrl").value.trim().replace(/\/+$/, "");
+      CFG.adminSecret = document.getElementById("cfgSecret").value.trim();
+      localStorage.setItem("sm_url", CFG.supabaseUrl);
+      localStorage.setItem("sm_secret", CFG.adminSecret);
+      await init();
+    }
+
+    function signOut() {
+      localStorage.removeItem("sm_secret");
+      CFG.adminSecret = "";
+      document.getElementById("app").classList.add("hidden");
+      document.getElementById("authSection").classList.remove("hidden");
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll("section[id^='tab-']").forEach(s => s.classList.add("hidden"));
+      document.getElementById(`tab-${name}`).classList.remove("hidden");
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      btn.classList.add("active");
+      if (name === "leads") loadLeads();
+      if (name === "logs") loadLogs();
+    }
+
+    function renderThemePills() {
+      document.getElementById("tplFilterPills").innerHTML = ["all", ...Object.keys(THEME_LABELS)].map(slug =>
+        `<button class="sub-pill ${ACTIVE_TPL_FILTER === slug ? "active" : ""}" onclick="setTplFilter('${slug}')">${slug === "all" ? "All Themes" : THEME_LABELS[slug]}</button>`
+      ).join("");
+      document.getElementById("leadsThemePills").innerHTML = ["all", ...Object.keys(THEME_LABELS)].map(slug =>
+        `<button class="sub-pill ${VIEW_LEADS_THEME === slug ? "active" : ""}" onclick="selectLeadsViewTheme('${slug}')">${slug === "all" ? "All Theme DBs" : `${THEME_LABELS[slug]} DB`}</button>`
+      ).join("");
+    }
+
+    function setTplFilter(slug) {
+      ACTIVE_TPL_FILTER = slug;
+      if (slug !== "all") document.getElementById("tplTheme").value = slug;
+      renderThemePills();
+      renderTemplates(ALL_TEMPLATES);
+    }
+
+    function selectLeadsTheme(slug) {
+      ACTIVE_LEADS_THEME = slug;
+      document.getElementById("leadsThemeSelect").value = slug;
+      const label = THEME_LABELS[slug] || slug;
+      document.getElementById("importThemeBadge").textContent = label;
+      document.getElementById("pasteThemeBadge").textContent = label;
+    }
+
+    function selectLeadsViewTheme(slug) {
+      VIEW_LEADS_THEME = slug;
+      if (slug !== "all") selectLeadsTheme(slug);
+      document.getElementById("leadsDbHeading").textContent = slug === "all" ? "All Themes" : `${THEME_LABELS[slug]} Database`;
+      renderThemePills();
+      loadLeads();
+    }
+
+    async function refreshAll() {
+      try {
+        const [brevoRes, statsRes, tplRes, attRes] = await Promise.all([
+          api("mailer-admin", "/brevo/stats"),
+          api("mailer-admin", "/stats"),
+          api("mailer-admin", "/templates"),
+          api("mailer-admin", "/attachments"),
+        ]);
+        BREVO_STATS = brevoRes.stats;
+        ALL_TEMPLATES = tplRes.templates || [];
+        document.getElementById("tabTplCount").textContent = statsRes.stats.templates.total;
+        document.getElementById("tabAttCount").textContent = statsRes.stats.attachments.active;
+        document.getElementById("tabLeadCount").textContent = statsRes.stats.leads.total;
+        renderBrevoModule(brevoRes.stats, brevoRes.recent_logs || []);
+        renderTemplates(ALL_TEMPLATES);
+        renderAttachments(attRes.attachments || []);
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    function renderBrevoModule(bs, logs) {
+      const set = bs.settings;
+      const senders = bs.senders || [];
+      const themes = bs.themes || [];
+      const activeThemes = new Set(set.active_themes || []);
+
+      const pill = document.getElementById("brevoModulePill");
+      pill.textContent = set.is_paused ? "PAUSED" : "RUNNING (CRON 4m)";
+      pill.className = set.is_paused ? "pill paused" : "pill";
+      document.getElementById("brevoTogglePauseBtn").textContent = set.is_paused ? "Start Brevo Auto-Sending" : "Pause Brevo Sending";
+      document.getElementById("tabSendersCount").textContent = senders.length;
+
+      const pct = Math.min(100, Math.round((set.sent_today / set.daily_limit) * 100));
+      document.getElementById("brevoKpiToday").textContent = `${set.sent_today} / ${set.daily_limit}`;
+      document.getElementById("brevoKpiBar").style.width = `${pct}%`;
+      document.getElementById("brevoKpiTotal").textContent = set.total_sent;
+      document.getElementById("brevoKpiLastSent").textContent = set.last_sent_at ? `Last sent: ${new Date(set.last_sent_at).toLocaleString()}` : "Last sent: -";
+
+      const activeSenders = senders.filter(s => s.is_active);
+      document.getElementById("brevoKpiSenders").textContent = `${activeSenders.length} / ${senders.length}`;
+
+      const pendingInThemes = themes.filter(t => activeThemes.has(t.slug)).reduce((sum, t) => sum + Number(t.pending || 0), 0);
+      document.getElementById("brevoKpiPending").textContent = pendingInThemes;
+      document.getElementById("brevoKpiThemesLabel").textContent = [...activeThemes].map(s => THEME_LABELS[s] || s).join(", ") || "None selected";
+
+      document.getElementById("brevoDailyLimit").value = set.daily_limit;
+      document.getElementById("brevoBatchSize").value = set.batch_size;
+      document.getElementById("brevoTimezone").value = set.timezone;
+      document.getElementById("brevoIncludeAtt").checked = Boolean(set.include_attachment);
+
+      document.getElementById("brevoThemesCheckboxes").innerHTML = themes.map(t => `
+        <label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg);margin:0;cursor:pointer;">
+          <input type="checkbox" class="brevo-theme-cb" value="${escapeHtml(t.slug)}" ${activeThemes.has(t.slug) ? "checked" : ""} style="width:auto;" />
+          <span><strong>${escapeHtml(t.label)}</strong> <span class="muted">(${t.pending} pending)</span></span>
+        </label>
+      `).join("");
+
+      document.getElementById("brevoQuickSenders").innerHTML = senders.map(s => `
+        <div style="border:1px solid ${s.is_active ? 'rgba(96,165,250,0.4)' : 'var(--border)'};border-radius:8px;padding:12px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div>
+            <strong>${escapeHtml(s.email)}</strong> <span class="muted">(${escapeHtml(s.sender_name || "")})</span><br>
+            <span class="muted">Today: ${s.sent_today} · Total: ${s.total_sent}</span>
+          </div>
+          <div class="row-actions">
+            <span class="pill ${s.is_active ? '' : 'danger'}">${s.is_active ? 'Active' : 'Deactivated'}</span>
+            <button class="small-btn ${s.is_active ? 'warn' : 'green'}" onclick="toggleBrevoSender('${s.id}', ${!s.is_active}, '${escapeHtml(s.email)}')">${s.is_active ? 'Deactivate' : 'Activate'}</button>
+            <button class="small-btn" onclick="testBrevoSender('${s.id}', '${escapeHtml(s.email)}')">Test</button>
+          </div>
+        </div>
+      `).join("") || `<div class="muted">No Brevo senders configured yet.</div>`;
+
+      document.getElementById("brevoSendersTbody").innerHTML = senders.map(s => `
+        <tr>
+          <td><strong>${escapeHtml(s.email)}</strong><br><span class="muted">${escapeHtml(s.sender_name || "")}</span></td>
+          <td>${s.sent_today} / ${s.total_sent}</td>
+          <td>${s.is_active ? '<span class="pill">Active</span>' : '<span class="pill danger">Deactivated</span>'}</td>
+          <td class="row-actions">
+            <button class="small-btn ${s.is_active ? 'warn' : 'green'}" onclick="toggleBrevoSender('${s.id}', ${!s.is_active}, '${escapeHtml(s.email)}')">${s.is_active ? 'Deactivate' : 'Activate'}</button>
+            <button class="small-btn" onclick="testBrevoSender('${s.id}', '${escapeHtml(s.email)}')">Test</button>
+            <button class="small-btn danger" onclick="deleteBrevoSender('${s.id}')">Delete</button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="4" class="muted">No Brevo senders added yet.</td></tr>`;
+
+      renderBrevoLogs(logs || []);
+    }
+
+    function renderBrevoLogs(logs) {
+      document.getElementById("brevoLogsTbody").innerHTML = logs.map(l => `
+        <tr>
+          <td class="muted">${new Date(l.created_at).toLocaleString()}</td>
+          <td><span class="pill info">${escapeHtml(THEME_LABELS[l.theme] || l.theme || "-")}</span></td>
+          <td>${escapeHtml(l.to_email)}</td>
+          <td class="mono">${escapeHtml(l.from_email || "-")}</td>
+          <td>${escapeHtml(l.template_name || "-")}</td>
+          <td>${l.attachment_count}</td>
+          <td><span class="pill ${l.status === 'sent' ? '' : 'danger'}">${l.status}</span></td>
+          <td class="muted" style="max-width:220px;">${escapeHtml(l.error_message || "-")}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="8" class="muted">No Brevo sends yet.</td></tr>`;
+    }
+
+    async function toggleBrevoPause() {
+      if (!BREVO_STATS) return;
+      try {
+        await api("mailer-admin", "/brevo/settings", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ is_paused: !BREVO_STATS.settings.is_paused }) });
+        showToast(BREVO_STATS.settings.is_paused ? "Brevo auto-sending started!" : "Brevo auto-sending paused.");
+        await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function saveBrevoSettings(e) {
+      e.preventDefault();
+      const selectedThemes = Array.from(document.querySelectorAll(".brevo-theme-cb:checked")).map(el => el.value);
+      try {
+        await api("mailer-admin", "/brevo/settings", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            daily_limit: Number(document.getElementById("brevoDailyLimit").value || 300),
+            batch_size: Number(document.getElementById("brevoBatchSize").value || 1),
+            timezone: document.getElementById("brevoTimezone").value.trim() || "UTC",
+            include_attachment: document.getElementById("brevoIncludeAtt").checked,
+            active_themes: selectedThemes,
+          }),
+        });
+        showToast("Brevo settings saved.");
+        await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function saveBrevoSender(e) {
+      e.preventDefault();
+      try {
+        await api("mailer-admin", "/brevo/senders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: document.getElementById("brevoSenderEmail").value.trim(),
+            sender_name: document.getElementById("brevoSenderName").value.trim() || "ROBROS-NEXT",
+            reply_to: document.getElementById("brevoSenderReplyTo").value.trim() || null,
+          }),
+        });
+        e.target.reset(); showToast("Brevo sender saved."); await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function toggleBrevoSender(id, isActive, email) {
+      try {
+        await api("mailer-admin", "/brevo/senders", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, is_active: isActive }) });
+        showToast(`Brevo sender ${email} ${isActive ? "activated" : "deactivated"}.`); await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function testBrevoSender(id, email) {
+      const to = prompt(`Verify Brevo SMTP Relay for ${email}.\nOptional: enter recipient email to send a test email (leave blank to verify only):`);
+      if (to === null) return;
+      try {
+        const res = await api("test-account", "", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ brevo_sender_id: id, ...(to.trim() ? { to_email: to.trim(), include_attachments: true, theme: "electronic_components" } : {}) }),
+        });
+        showToast(res.verification?.details || "Brevo sender verified!"); await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function deleteBrevoSender(id) {
+      if (!confirm("Delete this Brevo sender?")) return;
+      try { await api("mailer-admin", `/brevo/senders?id=${encodeURIComponent(id)}`, { method: "DELETE" }); await refreshAll(); } catch (e) { showToast(e.message, true); }
+    }
+
+    function renderBatchProgress(title, done = false) {
+      const card = document.getElementById("batchProgressCard");
+      card.classList.remove("hidden");
+      document.getElementById("batchProgressTitle").textContent = title;
+      const total = BATCH_ITEMS.length;
+      const finished = BATCH_ITEMS.filter(x => x.state === "sent" || x.state === "failed").length;
+      const sentCount = BATCH_ITEMS.filter(x => x.state === "sent").length;
+      document.getElementById("batchProgressCount").textContent = total > 0 ? `${finished} / ${total} processed (${sentCount} sent)` : "";
+      document.getElementById("batchProgressBar").style.width = total > 0 ? `${Math.round((finished / total) * 100)}%` : "0%";
+      document.getElementById("batchCloseBtn").classList.toggle("hidden", !done);
+      document.getElementById("batchProgressList").innerHTML = BATCH_ITEMS.map(item => {
+        const icon = item.state === "sent" ? "&#10003;" : item.state === "failed" ? "&#10005;" : item.state === "sending" ? "&#8635;" : "&#8226;";
+        const meta = item.from ? `from <span class="mono">${escapeHtml(item.from)}</span> · tpl <span class="mono">${escapeHtml(item.template || "")}</span> · ${item.attachments_count ?? 0} file(s)` : "waiting in batch";
+        const rightText = item.state === "sent" ? `<span class="pill">&#10003; Sent${item.elapsed_ms ? ` (${(item.elapsed_ms / 1000).toFixed(1)}s)` : ""}</span>` : item.state === "failed" ? `<span class="pill danger">&#10005; Failed</span>` : item.state === "sending" ? `<span class="pill info">Sending...</span>` : `<span class="pill paused">Queued</span>`;
+        return `<div class="batch-row ${item.state}"><div style="display:flex;align-items:center;gap:10px;min-width:0;"><span class="batch-icon ${item.state}">${icon}</span><div><div><strong>${escapeHtml(item.email)}</strong> <span class="pill info" style="margin-left:4px;">${escapeHtml(THEME_LABELS[item.theme] || item.theme)}</span></div><div class="muted">${meta}${item.error ? ` — <span style="color:var(--danger)">${escapeHtml(item.error)}</span>` : ""}</div></div></div><div>${rightText}</div></div>`;
+      }).join("");
+    }
+
+    async function triggerBrevoBatch(force = true, theme = null) {
+      if (BATCH_RUNNING) return showToast("A batch is already sending.", true);
+      BATCH_RUNNING = true;
+      document.getElementById("brevoSendBatchBtn").disabled = true;
+      BATCH_ITEMS = [];
+      renderBatchProgress("Claiming pending leads for Brevo...", false);
+      try {
+        const res = await fetch(`${CFG.supabaseUrl}/functions/v1/process-brevo-queue`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-admin-key": CFG.adminSecret },
+          body: JSON.stringify({ force, stream: true, ...(theme ? { theme } : {}) }),
+        });
+        const ct = res.headers.get("content-type") || "";
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.error || errData.details || `HTTP ${res.status}`);
+        }
+        if (!ct.includes("ndjson") || !res.body) {
+          const data = await res.json().catch(() => ({}));
+          const note = data.message || data.stopped_reason || "Done";
+          renderBatchProgress(note, true);
+          showToast(note);
+          await refreshAll();
+          return;
+        }
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let finalMessage = "";
+        const handleEvent = (ev) => {
+          if (ev.type === "claimed") {
+            BATCH_ITEMS = (ev.leads || []).map(l => ({ ...l, state: "queued" }));
+            renderBatchProgress(`Sending ${BATCH_ITEMS.length} email(s) via Brevo...`, false);
+          } else if (ev.type === "sending") {
+            const row = BATCH_ITEMS.find(x => x.id === ev.lead_id);
+            if (row) { row.state = "sending"; row.from = ev.from; row.template = ev.template; row.attachments_count = ev.attachments_count; }
+            renderBatchProgress(`Sending ${ev.index} of ${ev.total} via Brevo...`, false);
+          } else if (ev.type === "sent") {
+            const row = BATCH_ITEMS.find(x => x.id === ev.lead_id);
+            if (row) { row.state = "sent"; row.from = ev.from; row.template = ev.template; row.attachments_count = ev.attachments_count; row.elapsed_ms = ev.elapsed_ms; }
+            renderBatchProgress("Sending Brevo batch...", false);
+          } else if (ev.type === "failed") {
+            const row = BATCH_ITEMS.find(x => x.id === ev.lead_id);
+            if (row) { row.state = "failed"; row.error = ev.error; row.elapsed_ms = ev.elapsed_ms; }
+            renderBatchProgress("Sending Brevo batch...", false);
+          } else if (ev.type === "done") {
+            const sentN = BATCH_ITEMS.filter(x => x.state === "sent").length;
+            finalMessage = ev.stopped_reason ? `Batch stopped (${ev.stopped_reason}) — ${sentN} sent` : `Brevo batch complete — ${sentN} / ${BATCH_ITEMS.length} sent`;
+            renderBatchProgress(finalMessage, true);
+          } else if (ev.type === "error") {
+            finalMessage = ev.error || "Batch error";
+            renderBatchProgress(finalMessage, true);
+          }
+        };
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          let nl;
+          while ((nl = buffer.indexOf("\n")) !== -1) {
+            const line = buffer.slice(0, nl).trim();
+            buffer = buffer.slice(nl + 1);
+            if (line) handleEvent(JSON.parse(line));
+          }
+        }
+        if (buffer.trim()) handleEvent(JSON.parse(buffer.trim()));
+        if (finalMessage) showToast(finalMessage);
+        await refreshAll();
+      } catch (e) {
+        renderBatchProgress(`Error: ${e.message}`, true);
+        showToast(e.message, true);
+      } finally {
+        BATCH_RUNNING = false;
+        document.getElementById("brevoSendBatchBtn").disabled = false;
+      }
+    }
+
+    function renderTemplates(list) {
+      const filtered = ACTIVE_TPL_FILTER === "all" ? list : list.filter(t => t.theme === ACTIVE_TPL_FILTER);
+      document.getElementById("templatesList").innerHTML = filtered.map(t => `
+        <div style="border:1px solid var(--border);border-radius:8px;padding:12px;background:var(--bg);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div><strong>${escapeHtml(t.name)}</strong> <span class="pill info" style="margin-left:6px;">${escapeHtml(THEME_LABELS[t.theme] || t.theme)}</span></div>
+            <span class="${t.is_active ? 'pill' : 'pill paused'}">${t.is_active ? 'Active' : 'Inactive'} · used ${t.times_used}x</span>
+          </div>
+          <div class="muted" style="margin:6px 0;">Subject: ${escapeHtml(t.subject)}</div>
+          <div class="row-actions">
+            <button class="small-btn" onclick='loadTemplateIntoForm(${JSON.stringify(t)})'>Edit</button>
+            <button class="small-btn" onclick="toggleTemplate('${t.id}', ${!t.is_active})">${t.is_active ? 'Disable' : 'Enable'}</button>
+            <button class="small-btn danger" onclick="deleteTemplate('${t.id}')">Delete</button>
+          </div>
+        </div>
+      `).join("") || `<p class="muted">No templates found.</p>`;
+    }
+
+    function loadTemplateIntoForm(t) {
+      document.getElementById("tplTheme").value = t.theme || "electronic_components";
+      document.getElementById("tplName").value = t.name;
+      document.getElementById("tplWeight").value = t.weight;
+      document.getElementById("tplSubject").value = t.subject;
+      document.getElementById("tplHtml").value = t.html_body;
+    }
+
+    async function saveTemplate(e) {
+      e.preventDefault();
+      try {
+        await api("mailer-admin", "/templates", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ theme: document.getElementById("tplTheme").value, name: document.getElementById("tplName").value.trim(), weight: Number(document.getElementById("tplWeight").value || 1), subject: document.getElementById("tplSubject").value, html_body: document.getElementById("tplHtml").value }) });
+        showToast("Template saved."); await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function toggleTemplate(id, isActive) {
+      try { await api("mailer-admin", "/templates", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, is_active: isActive }) }); await refreshAll(); } catch (e) { showToast(e.message, true); }
+    }
+
+    async function deleteTemplate(id) {
+      if (!confirm("Delete this template?")) return;
+      try { await api("mailer-admin", `/templates?id=${encodeURIComponent(id)}`, { method: "DELETE" }); await refreshAll(); } catch (e) { showToast(e.message, true); }
+    }
+
+    function renderAttachments(list) {
+      document.getElementById("attachmentsTbody").innerHTML = list.map(a => `<tr><td><strong>${escapeHtml(a.filename)}</strong></td><td><select onchange="reassignAttachmentTheme('${a.id}', this.value)" style="width:auto;"><option value="" ${!a.theme ? "selected" : ""}>Unassigned</option>${Object.entries(THEME_LABELS).map(([k, v]) => `<option value="${k}" ${a.theme === k ? "selected" : ""}>${v}</option>`).join("")}</select></td><td>${(a.size_bytes / (1024 * 1024)).toFixed(2)} MB</td><td>${a.is_active ? '<span class="pill">Active</span>' : '<span class="pill paused">Inactive</span>'}</td><td class="row-actions"><button class="small-btn" onclick="toggleAttachment('${a.id}', ${!a.is_active})">${a.is_active ? 'Disable' : 'Enable'}</button><button class="small-btn danger" onclick="deleteAttachment('${a.id}')">Delete</button></td></tr>`).join("") || `<tr><td colspan="5" class="muted">No attachments uploaded.</td></tr>`;
+    }
+
+    async function reassignAttachmentTheme(id, theme) {
+      try { await api("mailer-admin", "/attachments", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, theme: theme || null }) }); showToast("Attachment theme updated."); await refreshAll(); } catch (e) { showToast(e.message, true); }
+    }
+
+    async function uploadAttachments() {
+      const files = document.getElementById("attFilesInput").files;
+      const theme = document.getElementById("attTheme").value;
+      if (!files.length) return showToast("Select a file first.", true);
+      try {
+        for (let i = 0; i < files.length; i++) {
+          const form = new FormData(); form.append("file", files[i]); form.append("theme", theme); form.append("sort_order", String(i + 1));
+          await api("mailer-admin", "/attachments", { method: "POST", body: form });
+        }
+        document.getElementById("attFilesInput").value = ""; showToast(`Uploaded ${files.length} attachment(s).`); await refreshAll();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function toggleAttachment(id, isActive) {
+      try { await api("mailer-admin", "/attachments", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, is_active: isActive }) }); await refreshAll(); } catch (e) { showToast(e.message, true); }
+    }
+
+    async function deleteAttachment(id) {
+      if (!confirm("Delete this attachment?")) return;
+      try { await api("mailer-admin", `/attachments?id=${encodeURIComponent(id)}`, { method: "DELETE" }); await refreshAll(); } catch (e) { showToast(e.message, true); }
+    }
+
+    async function uploadLeadsFile() {
+      const file = document.getElementById("leadsFileInput").files[0];
+      if (!file) return showToast("Choose a file first.", true);
+      const theme = document.getElementById("leadsThemeSelect").value;
+      const form = new FormData(); form.append("file", file); form.append("theme", theme);
+      const ec = document.getElementById("leadsEmailCol").value.trim();
+      const nc = document.getElementById("leadsNameCol").value.trim();
+      const cc = document.getElementById("leadsCompanyCol").value.trim();
+      const bt = document.getElementById("leadsBatchTag").value.trim();
+      if (ec) form.append("email_column", ec);
+      if (nc) form.append("name_column", nc);
+      if (cc) form.append("company_column", cc);
+      if (bt) form.append("batch_tag", bt);
+      if (document.getElementById("leadsResetExisting").checked) form.append("reset_existing", "true");
+      try {
+        const res = await api("import-leads", "", { method: "POST", body: form });
+        document.getElementById("importSummary").textContent = `[${THEME_LABELS[res.theme] || res.theme}] Imported ${res.inserted_or_updated} leads (valid: ${res.valid_emails}, duplicates skipped: ${res.duplicates_skipped}).`;
+        showToast(`Imported ${res.inserted_or_updated} leads!`); await refreshAll(); await loadLeads();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    function parsePastedLeads(raw) {
+      const chunks = String(raw || "").split(/[;,\r\n]+/).map(s => s.trim()).filter(Boolean);
+      const emailRe = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
+      const seen = new Set(); const rows = [];
+      for (const chunk of chunks) {
+        const angleMatch = chunk.match(/^(.*?)<([^>]+)>/);
+        if (angleMatch) {
+          const email = angleMatch[2].trim().toLowerCase();
+          if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) && !seen.has(email)) {
+            seen.add(email); const name = angleMatch[1].replace(/["']/g, "").trim();
+            rows.push({ email, ...(name ? { name } : {}) });
+          }
+          continue;
+        }
+        for (const m of (chunk.match(emailRe) || [])) {
+          const email = m.toLowerCase();
+          if (!seen.has(email)) { seen.add(email); rows.push({ email }); }
+        }
+      }
+      return rows;
+    }
+
+    function updatePastePreview() {
+      document.getElementById("pasteCountHint").textContent = `${parsePastedLeads(document.getElementById("leadsPasteText").value).length} unique email(s) detected`;
+    }
+
+    async function importPastedEmails() {
+      const rows = parsePastedLeads(document.getElementById("leadsPasteText").value);
+      if (!rows.length) return showToast("No valid emails found.", true);
+      const theme = document.getElementById("leadsThemeSelect").value;
+      const batchTag = document.getElementById("leadsBatchTag").value.trim() || "pasted-emails";
+      const resetExisting = document.getElementById("leadsResetExisting").checked;
+      try {
+        const res = await api("import-leads", "", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rows, theme, batch_tag: batchTag, reset_existing: resetExisting }) });
+        document.getElementById("pasteImportSummary").textContent = `[${THEME_LABELS[res.theme] || res.theme}] Imported ${res.inserted_or_updated} lead(s) (duplicates skipped: ${res.duplicates_skipped}).`;
+        document.getElementById("leadsPasteText").value = ""; updatePastePreview();
+        showToast(`Imported ${res.inserted_or_updated} pasted email(s)!`); await refreshAll(); await loadLeads();
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    function downloadLeadsTemplate() {
+      const blob = new Blob(["email,name,company\nbuyer1@example.com,Alex Smith,Acme Corp\n"], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "leads_template.csv"; a.click(); URL.revokeObjectURL(a.href);
+    }
+
+    async function loadLeads() {
+      const status = document.getElementById("leadStatusFilter").value;
+      try {
+        const res = await api("mailer-admin", `/leads?theme=${encodeURIComponent(VIEW_LEADS_THEME)}&status=${encodeURIComponent(status)}&limit=100`);
+        document.getElementById("leadsTbody").innerHTML = (res.leads || []).map(l => `<tr><td><strong>${escapeHtml(l.email)}</strong></td><td><span class="pill info">${escapeHtml(THEME_LABELS[l.theme] || l.theme)}</span></td><td>${escapeHtml(l.name || "-")} <span class="muted">${escapeHtml(l.company || "")}</span></td><td><span class="pill ${l.status === 'failed' ? 'danger' : l.status === 'sent' ? '' : 'paused'}">${l.status}</span></td><td>${l.attempts}/${l.max_attempts}</td><td class="muted" style="max-width:200px;">${escapeHtml(l.last_error || "-")}</td><td class="muted">${l.sent_at ? new Date(l.sent_at).toLocaleString() : "-"}</td><td class="row-actions">${l.status !== 'pending' ? `<button class="small-btn" onclick="requeueLead('${l.id}')">Re-queue</button>` : ''}<button class="small-btn danger" onclick="deleteLead('${l.id}')">Delete</button></td></tr>`).join("") || `<tr><td colspan="8" class="muted">No leads found.</td></tr>`;
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    async function retryFailedLeads() {
+      try { const res = await api("mailer-admin", "/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "retry_failed", theme: VIEW_LEADS_THEME }) }); showToast(`Re-queued ${res.retried} failed lead(s).`); await refreshAll(); await loadLeads(); } catch (e) { showToast(e.message, true); }
+    }
+
+    async function requeueAllLeads() {
+      const scope = VIEW_LEADS_THEME === "all" ? "ALL themes" : THEME_LABELS[VIEW_LEADS_THEME];
+      if (!confirm(`Reset sent/failed leads in ${scope} back to pending?`)) return;
+      try { const res = await api("mailer-admin", "/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "requeue_all", theme: VIEW_LEADS_THEME }) }); showToast(`Re-queued ${res.requeued} lead(s).`); await refreshAll(); await loadLeads(); } catch (e) { showToast(e.message, true); }
+    }
+
+    async function requeueLead(id) {
+      try { await api("mailer-admin", "/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "requeue_ids", ids: [id] }) }); showToast("Lead re-queued."); await refreshAll(); await loadLeads(); } catch (e) { showToast(e.message, true); }
+    }
+
+    async function deleteLead(id) {
+      if (!confirm("Delete this lead?")) return;
+      try { await api("mailer-admin", `/leads?id=${encodeURIComponent(id)}`, { method: "DELETE" }); await refreshAll(); await loadLeads(); } catch (e) { showToast(e.message, true); }
+    }
+
+    async function loadLogs() {
+      try {
+        const theme = document.getElementById("logsThemeFilter").value;
+        const res = await api("mailer-admin", `/logs?provider=brevo&theme=${encodeURIComponent(theme)}&limit=100`);
+        renderBrevoLogs(res.logs || []);
+      } catch (e) { showToast(e.message, true); }
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+    }
+
+    init();
+  </script>
+</body>
+</html>
